@@ -1,0 +1,66 @@
+{
+  "hash": "f558ae48",
+  "configHash": "3bfc094f",
+  "lockfileHash": "d52768c4",
+  "browserHash": "51fd6e3c",
+  "optimized": {
+    "@angular/common": {
+      "src": "../../../../../../../../Séance 14/angular-seance14/node_modules/@angular/common/fesm2022/common.mjs",
+      "file": "@angular_common.js",
+      "fileHash": "7774d332",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../../../Séance 14/angular-seance14/node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "3da72c9d",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../../../Séance 14/angular-seance14/node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "38c4f15d",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../../../Séance 14/angular-seance14/node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "1eded6a7",
+      "needsInterop": false
+    },
+    "@angular/router": {
+      "src": "../../../../../../../../Séance 14/angular-seance14/node_modules/@angular/router/fesm2022/router.mjs",
+      "file": "@angular_router.js",
+      "fileHash": "7838c268",
+      "needsInterop": false
+    },
+    "@monaco-editor/loader": {
+      "src": "../../../../../../../../Séance 14/angular-seance14/node_modules/@monaco-editor/loader/lib/es/index.js",
+      "file": "@monaco-editor_loader.js",
+      "fileHash": "5a1860de",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "common-JFo86Aiw": {
+      "file": "common-JFo86Aiw.js",
+      "isDynamicEntry": false
+    },
+    "core-CQGNqvmt": {
+      "file": "core-CQGNqvmt.js",
+      "isDynamicEntry": false
+    },
+    "createObject-Db6e8Zpr": {
+      "file": "createObject-Db6e8Zpr.js",
+      "isDynamicEntry": false
+    },
+    "from-4DAVp0UN": {
+      "file": "from-4DAVp0UN.js",
+      "isDynamicEntry": false
+    },
+    "platform-browser-BNxO1G1q": {
+      "file": "platform-browser-BNxO1G1q.js",
+      "isDynamicEntry": false
+    }
+  }
+}

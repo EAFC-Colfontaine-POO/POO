@@ -1,0 +1,42 @@
+<div class="app-layout">
+  <app-navbar></app-navbar>
+
+  <div class="workspace-body">
+    <app-sidebar></app-sidebar>
+
+    <main class="content-viewport">
+      @switch (nav.activeTab()) {
+        @case ('decontamination-airlock') {
+          <app-decontamination-airlock></app-decontamination-airlock>
+        }
+        @case ('ngmodel-laboratory') {
+          <app-ngmodel-laboratory></app-ngmodel-laboratory>
+        }
+        @case ('signal-forms-intro') {
+          <app-signal-forms-intro></app-signal-forms-intro>
+        }
+        @case ('field-lifecycle-ux') {
+          <app-field-lifecycle-ux></app-field-lifecycle-ux>
+        }
+        @case ('validators-toolbox') {
+          <app-validators-toolbox></app-validators-toolbox>
+        }
+        @case ('secure-submit-flow') {
+          <app-secure-submit-flow></app-secure-submit-flow>
+        }
+        @case ('spa-routing-guards') {
+          <app-spa-routing-guards></app-spa-routing-guards>
+        }
+        @case ('nexus-enroll-demo') {
+          <app-nexus-enroll-demo></app-nexus-enroll-demo>
+        }
+        @case ('cheat-sheet-summary') {
+          <app-cheat-sheet-summary></app-cheat-sheet-summary>
+        }
+        @case ('workshops-lab') {
+          <app-workshops-lab></app-workshops-lab>
+        }
+      }
+    </main>
+  </div>
+</div>
