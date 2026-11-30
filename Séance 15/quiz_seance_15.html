@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Angular 22 — Formulaires Réactifs & Routage SPA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      
+      --bg-page: #090d16;
+      --bg-ambient-1: rgba(49, 120, 198, 0.16);
+      --bg-ambient-2: rgba(124, 58, 237, 0.14);
+      --card-bg: rgba(18, 24, 38, 0.85);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --brand-blue: #3178c6;
+      --brand-indigo: #6366f1;
+      --brand-purple: #7c3aed;
+      --brand-gradient: linear-gradient(135deg, #3178c6 0%, #6366f1 50%, #7c3aed 100%);
+      
+      --opt-bg: rgba(255, 255, 255, 0.03);
+      --opt-border: rgba(255, 255, 255, 0.08);
+      --opt-hover-bg: rgba(255, 255, 255, 0.06);
+      --opt-hover-border: rgba(99, 102, 241, 0.45);
+      
+      --correct-bg: rgba(16, 185, 129, 0.12);
+      --correct-border: #10b981;
+      --correct-text: #34d399;
+      --correct-badge-bg: #10b981;
+      --correct-badge-text: #ffffff;
+      
+      --incorrect-bg: rgba(239, 68, 68, 0.12);
+      --incorrect-border: #ef4444;
+      --incorrect-text: #f87171;
+      --incorrect-badge-bg: #ef4444;
+      --incorrect-badge-text: #ffffff;
+      
+      --hint-bg: rgba(245, 158, 11, 0.08);
+      --hint-border: rgba(245, 158, 11, 0.25);
+      --hint-text: #fbbf24;
+      
+      --code-bg: rgba(255, 255, 255, 0.08);
+      --code-border: rgba(255, 255, 255, 0.12);
+      --code-color: #38bdf8;
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-ambient-1: rgba(49, 120, 198, 0.08);
+      --bg-ambient-2: rgba(124, 58, 237, 0.06);
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: rgba(226, 232, 240, 0.9);
+      --card-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+      
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #94a3b8;
+      
+      --opt-bg: #ffffff;
+      --opt-border: #e2e8f0;
+      --opt-hover-bg: #f8fafc;
+      --opt-hover-border: #3178c6;
+      
+      --correct-bg: #ecfdf5;
+      --correct-border: #10b981;
+      --correct-text: #065f46;
+      --correct-badge-bg: #10b981;
+      --correct-badge-text: #ffffff;
+      
+      --incorrect-bg: #fef2f2;
+      --incorrect-border: #ef4444;
+      --incorrect-text: #991b1b;
+      --incorrect-badge-bg: #ef4444;
+      --incorrect-badge-text: #ffffff;
+      
+      --hint-bg: #fffbeb;
+      --hint-border: #fde68a;
+      --hint-text: #92400e;
+      
+      --code-bg: #f1f5f9;
+      --code-border: #cbd5e1;
+      --code-color: #0284c7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      background-image: 
+        radial-gradient(circle at 12% 10%, var(--bg-ambient-1) 0%, transparent 45%),
+        radial-gradient(circle at 88% 90%, var(--bg-ambient-2) 0%, transparent 45%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 24px 16px 60px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .quiz-container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(12px);
+    }
+    .theme-toggle:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .keyboard-badge {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      padding: 4px 12px;
+      border-radius: 6px;
+    }
+    @media (min-width: 640px) {
+      .keyboard-badge { display: inline-flex; align-items: center; gap: 6px; }
+    }
+
+    /* Header Hero */
+    .header-hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .course-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 16px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border-radius: 9999px;
+      background: rgba(49, 120, 198, 0.12);
+      color: #60a5fa;
+      border: 1px solid rgba(49, 120, 198, 0.3);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 10px #60a5fa;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .quiz-title {
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+      background: var(--brand-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .quiz-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto 16px;
+      font-weight: 500;
+    }
+
+    .tags-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .tag-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      color: var(--text-muted);
+    }
+
+    /* Progress section */
+    .progress-section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .progress-q-label {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .progress-score-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 9999px;
+      height: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+    [data-theme="light"] .progress-track {
+      background: #e2e8f0;
+    }
+
+    .progress-bar-fill {
+      background: var(--brand-gradient);
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 12px rgba(49, 120, 198, 0.5);
+    }
+
+    /* Card Component */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(16px);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .q-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .q-index-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #60a5fa;
+      background: rgba(49, 120, 198, 0.12);
+      border: 1px solid rgba(49, 120, 198, 0.3);
+      padding: 3px 12px;
+      border-radius: 9999px;
+    }
+
+    .q-category-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .q-text {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text-main);
+      margin-bottom: 22px;
+    }
+
+    .code-term {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      color: var(--code-color);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .code-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #38bdf8;
+      overflow-x: auto;
+      text-align: left;
+    }
+    [data-theme="light"] .code-box {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #0369a1;
+    }
+
+    /* Hint box */
+    .hint-container {
+      margin-bottom: 22px;
+    }
+
+    .hint-btn {
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      color: var(--hint-text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .hint-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    }
+
+    .hint-body {
+      display: none;
+      margin-top: 10px;
+      padding: 14px 16px;
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--hint-text);
+      line-height: 1.5;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .hint-body.open {
+      display: block;
+    }
+
+    /* Option Items & Wrappers */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option-item-wrapper {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 15px 18px;
+      border: 2px solid var(--opt-border);
+      background: var(--opt-bg);
+      border-radius: 14px;
+      color: var(--text-main);
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+      position: relative;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--opt-hover-border);
+      background: var(--opt-hover-bg);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-key-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--opt-border);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      color: var(--text-muted);
+    }
+
+    .opt-content {
+      flex: 1;
+      padding-top: 4px;
+      line-height: 1.5;
+    }
+
+    .opt-status-icon {
+      font-size: 18px;
+      margin-left: 8px;
+      display: none;
+      flex-shrink: 0;
+      padding-top: 4px;
+    }
+
+    /* Option States */
+    .option-btn.selected-correct {
+      border-color: var(--correct-border) !important;
+      background: var(--correct-bg) !important;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+    }
+    .option-btn.selected-correct .opt-key-circle {
+      background: var(--correct-badge-bg);
+      color: var(--correct-badge-text);
+    }
+    .option-btn.selected-correct .opt-status-icon {
+      display: inline-block;
+      color: var(--correct-text);
+    }
+
+    .option-btn.selected-incorrect {
+      border-color: var(--incorrect-border) !important;
+      background: var(--incorrect-bg) !important;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+    }
+    .option-btn.selected-incorrect .opt-key-circle {
+      background: var(--incorrect-badge-bg);
+      color: var(--incorrect-badge-text);
+    }
+    .option-btn.selected-incorrect .opt-status-icon {
+      display: inline-block;
+      color: var(--incorrect-text);
+    }
+
+    .option-btn.revealed-correct {
+      border-color: var(--correct-border) !important;
+      background: var(--correct-bg) !important;
+      border-style: dashed;
+    }
+    .option-btn.revealed-correct .opt-key-circle {
+      background: var(--correct-badge-bg);
+      color: var(--correct-badge-text);
+    }
+    .option-btn.revealed-correct .opt-status-icon {
+      display: inline-block;
+      color: var(--correct-text);
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.55;
+    }
+
+    /* Per-option contextual rationale note */
+    .option-inline-feedback {
+      display: none;
+      margin: 8px 0 4px 46px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .option-inline-feedback.show {
+      display: block;
+    }
+    .option-inline-feedback.correct-note {
+      background: var(--correct-bg);
+      border-left: 3px solid var(--correct-border);
+      color: var(--correct-text);
+    }
+    .option-inline-feedback.incorrect-note {
+      background: var(--incorrect-bg);
+      border-left: 3px solid var(--incorrect-border);
+      color: var(--incorrect-text);
+    }
+
+    /* Feedback Card */
+    .feedback-card {
+      display: none;
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      animation: slideDown 0.3s ease-out forwards;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .feedback-card.correct {
+      background: var(--correct-bg);
+      border-left: 4px solid var(--correct-border);
+      border-top: 1px solid rgba(16, 185, 129, 0.2);
+      border-right: 1px solid rgba(16, 185, 129, 0.2);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .feedback-card.incorrect {
+      background: var(--incorrect-bg);
+      border-left: 4px solid var(--incorrect-border);
+      border-top: 1px solid rgba(239, 68, 68, 0.2);
+      border-right: 1px solid rgba(239, 68, 68, 0.2);
+      border-bottom: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .feedback-header {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .feedback-card.correct .feedback-header { color: var(--correct-text); }
+    .feedback-card.incorrect .feedback-header { color: var(--incorrect-text); }
+
+    .feedback-body {
+      color: var(--text-main);
+      font-size: 14px;
+    }
+    [data-theme="light"] .feedback-body {
+      color: #334155;
+    }
+
+    .action-bar {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .next-btn {
+      background: var(--brand-gradient);
+      color: #ffffff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px -5px rgba(49, 120, 198, 0.4);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+      justify-content: center;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px -5px rgba(49, 120, 198, 0.55);
+    }
+
+    /* Results Card */
+    .results-card {
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    .results-trophy {
+      font-size: 56px;
+      margin-bottom: 12px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .results-title {
+      font-size: 30px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: var(--brand-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .score-circle-wrapper {
+      margin: 24px auto;
+      width: 160px;
+      height: 160px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-percent-val {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .results-message {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto 30px;
+      line-height: 1.6;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .stat-box {
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .stat-num.good { color: #10b981; }
+    .stat-num.bad { color: #ef4444; }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .results-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .btn-secondary {
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      color: var(--text-main);
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--opt-hover-bg);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Review View */
+    .review-container {
+      display: none;
+      margin-top: 30px;
+      text-align: left;
+    }
+
+    .review-header {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .review-item {
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .review-item-header {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .review-item-title {
+      font-weight: 600;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .review-item-body {
+      display: none;
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--card-border);
+    }
+    .review-item-body.open {
+      display: block;
+      padding-top: 14px;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="quiz-container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="keyboard-badge">
+      <span>⌨️ Raccourcis : [A-D] ou [1-4] · [Entrée] · [I]</span>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Basculer le thème">
+      <span id="theme-icon">☀️</span>
+      <span id="theme-text">Mode clair</span>
+    </button>
+  </div>
+
+  <!-- Header Hero -->
+  <div class="header-hero">
+    <div class="course-badge">
+      <span class="badge-dot"></span>
+      Programmation Web & POO Avancée · EAFC Colfontaine
+    </div>
+    <h1 class="quiz-title">Séance 15 — Formulaires Réactifs & Routage SPA</h1>
+    <p class="quiz-subtitle">Angular 22 Signal Forms · [(ngModel)] · Validation déclarative · États touched/dirty · Routage SPA & Singletons</p>
+    <div class="tags-row">
+      <span class="tag-pill">Angular 22</span>
+      <span class="tag-pill">Signal Forms</span>
+      <span class="tag-pill">[(ngModel)]</span>
+      <span class="tag-pill">Validation UX</span>
+      <span class="tag-pill">SPA & Routes</span>
+      <span class="tag-pill">Services Singletons</span>
+      <span class="tag-pill">24 questions</span>
+    </div>
+
+    <!-- Progress section -->
+    <div class="progress-section" id="progress-container">
+      <div class="progress-header">
+        <span class="progress-q-label" id="progress-q-label">Question 1 sur 24</span>
+        <span class="progress-score-pill" id="progress-score-pill">Score : 0/0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Question Card -->
+  <div class="card" id="question-card">
+    <div class="q-meta-bar">
+      <span class="q-index-badge" id="q-index-badge">Question 01</span>
+      <span class="q-category-tag" id="q-category-tag">POO & Sas de décontamination</span>
+      <span style="font-size: 12px; color: var(--text-dim);" id="q-counter">1 / 24</span>
+    </div>
+
+    <div class="q-text" id="q-text"></div>
+
+    <div class="hint-container">
+      <button class="hint-btn" id="hint-toggle-btn" type="button">
+        <span>💡</span>
+        <span id="hint-btn-label">Afficher un indice</span>
+      </button>
+      <div class="hint-body" id="hint-body"></div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+
+    <!-- Feedback card -->
+    <div class="feedback-card" id="feedback-card">
+      <div class="feedback-header" id="feedback-header"></div>
+      <div class="feedback-body" id="feedback-body"></div>
+    </div>
+
+    <div class="action-bar">
+      <button class="next-btn" id="next-btn" style="display: none;">
+        <span id="next-btn-text">Question suivante</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Results Screen -->
+  <div class="card results-card" id="results-card" style="display: none;">
+    <div class="results-trophy" id="results-icon">🏆</div>
+    <h2 class="results-title" id="results-title">Quiz terminé !</h2>
+    
+    <div class="score-circle-wrapper">
+      <svg viewBox="0 0 36 36" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+        <path stroke="rgba(255,255,255,0.08)" stroke-width="3" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+        <path id="circle-score-stroke" stroke="url(#scoreGrad)" stroke-dasharray="0, 100" stroke-linecap="round" stroke-width="3" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+        <defs>
+          <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3178c6" />
+            <stop offset="50%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#7c3aed" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="score-percent-val" id="score-percent-text">0%</div>
+    </div>
+
+    <p class="results-message" id="results-message"></p>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num good" id="stat-correct">0</div>
+        <div class="stat-label">Bonnes réponses</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num bad" id="stat-incorrect">0</div>
+        <div class="stat-label">Erreurs</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-total">24</div>
+        <div class="stat-label">Questions</div>
+      </div>
+    </div>
+
+    <div class="results-actions">
+      <button class="next-btn" id="restart-btn" type="button">
+        <span>🔄 Recommencer le quiz</span>
+      </button>
+      <button class="btn-secondary" id="toggle-review-btn" type="button">
+        <span>📋 Voir le corrigé complet</span>
+      </button>
+    </div>
+
+    <div class="review-container" id="review-container">
+      <div class="review-header">Détail des questions et explications</div>
+      <div id="review-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  {
+    category: "POO & Sas de décontamination",
+    question: "En Programmation Orientée Objet (POO), quel est le rôle fondamental d'un formulaire lorsqu'il interagit avec les entités métier de l'application ?",
+    hint: "Pensez au concept de 'sas de décontamination' pour protéger le domaine métier des données brutes saisies par l'utilisateur.",
+    answer: "C",
+    options: [
+      {
+        label: "A",
+        text: "Créer directement les entités métiers en mémoire dès la première frappe au clavier pour optimiser les performances de saisie.",
+        isCorrect: false,
+        rationale: "Instancier des objets métiers à chaque frappe exposerait le domaine à des objets dans un état corrompu ou incomplet pendant toute la durée de la saisie."
+      },
+      {
+        label: "B",
+        text: "Convertir automatiquement les exceptions levées par le serveur en messages de log dans la console du navigateur.",
+        isCorrect: false,
+        rationale: "Bien que le formulaire affiche des erreurs de validation, son rôle POO principal est la protection des invariants des entités locales avant toute transmission."
+      },
+      {
+        label: "C",
+        text: "Agir comme un sas de décontamination en vérifiant et assainissant les données saisies avant d'instancier des objets métiers respectant leurs invariants.",
+        isCorrect: true,
+        rationale: "Le formulaire empêche l'injection de données corrompues ou invalides dans le domaine métier, garantissant que les entités POO restent pures et toujours dans un état valide."
+      },
+      {
+        label: "D",
+        text: "Remplacer les constructeurs des classes métiers en gérant automatiquement la persistance dans la base de données.",
+        isCorrect: false,
+        rationale: "Le formulaire s'occupe uniquement de la capture et de la validation des données d'interface, pas de la persistance ni de la substitution des constructeurs POO."
+      }
+    ]
+  },
+  {
+    category: "Angular 22 & Signal Forms",
+    question: "Quelle est la caractéristique principale des Signal Forms introduits dans Angular 22 par rapport aux deux générations précédentes de formulaires ?",
+    hint: "Considérez le lien direct entre le modèle sous forme de signal et le contrôle du formulaire.",
+    answer: "C",
+    options: [
+      {
+        label: "A",
+        text: "Il n'est plus possible de valider les champs côté client, la validation étant déléguée intégralement au serveur API.",
+        isCorrect: false,
+        rationale: "Signal Forms propose au contraire un catalogue complet de validateurs déclaratifs exécutés immédiatement côté client."
+      },
+      {
+        label: "B",
+        text: "Chaque champ nécessite la création explicite d'un objet `FormGroup` et l'utilisation de souscriptions `.subscribe()` pour lire les valeurs.",
+        isCorrect: false,
+        rationale: "Cette approche verbeuse basée sur RxJS correspond à l'ancienne génération des Reactive Forms."
+      },
+      {
+        label: "C",
+        text: "Le formulaire est directement greffé sur un signal source, évitant toute duplication d'état et éliminant le besoin de souscriptions RxJS.",
+        isCorrect: true,
+        rationale: "Signal Forms lie directement le contrôle du formulaire au signal modèle (`form(monSignal, ...)`), garantissant zéro désynchronisation et une réactivité native sans RxJS."
+      },
+      {
+        label: "D",
+        text: "Les règles de validation sont obligatoirement définies dans le fichier HTML sous forme d'attributs personnalisés.",
+        isCorrect: false,
+        rationale: "C'était la caractéristique des formulaires Template-Driven (`[(ngModel)]`), alors que Signal Forms privilégie une déclaration TypeScript centralisée et typée."
+      }
+    ]
+  },
+  {
+    category: "Template-Driven & [(ngModel)]",
+    question: "Dans le composant suivant utilisant la directive `[(ngModel)]`, quelle est la signification exacte de la syntaxe de liaison bidirectionnelle `[(ngModel)]=\"recherche\"` ?\n\n```ts\n@Component({\n  imports: [FormsModule],\n  template: `<input type=\"text\" [(ngModel)]=\"recherche\" />`\n})\nexport class BarreRechercheComponent {\n  recherche = '';\n}\n```",
+    hint: "Rappelez-vous la métaphore populaire de la 'banane dans une boîte' `[()]`.",
+    answer: "B",
+    options: [
+      {
+        label: "A",
+        text: "Elle importe automatiquement le module `FormsModule` sans avoir besoin de le déclarer dans le tableau `imports` du composant.",
+        isCorrect: false,
+        rationale: "Dans un composant standalone, `FormsModule` doit être explicitement importé pour que la directive `ngModel` fonctionne."
+      },
+      {
+        label: "B",
+        text: "Elle combine une liaison d'entrée `[value]` et une liaison d'événement `(ngModelChange)` ou `(change)` pour synchroniser le composant et la vue.",
+        isCorrect: true,
+        rationale: "Surnommée la 'banane dans une boîte', la syntaxe `[()]` permet d'injecter la valeur dans le champ HTML et de capturer les modifications en retour dans la propriété du composant."
+      },
+      {
+        label: "C",
+        text: "Elle verrouille le champ HTML en lecture seule jusqu'à ce que la propriété `recherche` soit modifiée par un service.",
+        isCorrect: false,
+        rationale: "Les crochets seuls `[value]` transmettent la valeur vers la vue, mais la combinaison `[()]` permet l'édition par l'utilisateur."
+      },
+      {
+        label: "D",
+        text: "Elle crée un Signal Form réactif capable de valider automatiquement le format d'email et la longueur minimale.",
+        isCorrect: false,
+        rationale: "`ngModel` est une directive Template-Driven simple et ne crée pas de structure de validation avancée Signal Forms basée sur `form()`."
+      }
+    ]
+  },
+  {
+    category: "Cas d'usage : [(ngModel)] vs Signal Forms",
+    question: "Dans quel scénario de développement le réflexe d'utiliser `[(ngModel)]` est-il le plus approprié ?",
+    hint: "Pensez au cas d'usage rapide d'un champ unique par rapport à un grand formulaire complexe.",
+    answer: "D",
+    options: [
+      {
+        label: "A",
+        text: "Pour remplacer l'utilisation des services singletons et centraliser l'état global de l'application.",
+        isCorrect: false,
+        rationale: "`ngModel` gère uniquement la liaison de données au niveau de la vue d'un composant local."
+      },
+      {
+        label: "B",
+        text: "Pour un formulaire d'inscription complet avec contrôle de mot de passe, confirmation et règles métiers croisées.",
+        isCorrect: false,
+        rationale: "Pour un formulaire complet avec validations complexes, l'utilisation de Signal Forms est privilégiée afin de ne pas disperser la logique dans le HTML."
+      },
+      {
+        label: "C",
+        text: "Pour transmettre des paramètres de route dynamiques entre deux écrans sans recharger la page.",
+        isCorrect: false,
+        rationale: "La transmission de paramètres de route relève du routeur Angular (`routerLink`, `input()`), pas des directives de formulaires."
+      },
+      {
+        label: "D",
+        text: "Pour un champ isolé et simple sans logique de validation complexe, comme un filtre de recherche ou un bouton bascule (toggle).",
+        isCorrect: true,
+        rationale: "`[(ngModel)]` est l'outil idéal du quotidien pour des besoins très ciblés de 1 ou 2 champs ne nécessitant pas un modèle de validation structuré."
+      }
+    ]
+  },
+  {
+    category: "Typage strict & Sécurité TypeScript",
+    question: "Soit le code Signal Forms suivant. Que se passe-t-il si un développeur écrit par erreur `f.nomm` à la place de `f.nom` à l'intérieur de la fonction `form()` ?\n\n```ts\nexport interface ContactDTO {\n  nom: string;\n  email: string;\n}\n\nreadonly donnees = signal<ContactDTO>({ nom: '', email: '' });\nreadonly formulaire = form(this.donnees, (f) => {\n  required(f.nom, { message: 'Nom requis' });\n});\n```",
+    hint: "Considérez l'avantage principal d'utiliser TypeScript avec des structures typées.",
+    answer: "A",
+    options: [
+      {
+        label: "A",
+        text: "Le compilateur TypeScript lève immédiatement une erreur de compilation car le paramètre `f` est fortement typé d'après l'interface `ContactDTO`.",
+        isCorrect: true,
+        rationale: "Signal Forms s'appuie sur l'inférence de type TypeScript à partir du signal `donnees`, ce qui offre une sécurité totale à la saisie du code."
+      },
+      {
+        label: "B",
+        text: "Le code compile correctement mais génère une erreur silencieuse qui désactive la validation dans le navigateur.",
+        isCorrect: false,
+        rationale: "Grâce au typage strict des Signal Forms, les fautes de frappe sur les noms de champs sont détectées au moment de la compilation et non à l'exécution."
+      },
+      {
+        label: "C",
+        text: "Le composant bascule en mode 'Reactive Forms' classique pour traiter la propriété manquante de manière dynamique.",
+        isCorrect: false,
+        rationale: "Il n'y a pas de basculement automatique d'API ; la vérification de type statique bloque le build."
+      },
+      {
+        label: "D",
+        text: "Angular crée automatiquement une nouvelle propriété `nomm` dans le signal `donnees` avec une valeur par défaut vide.",
+        isCorrect: false,
+        rationale: "Signal Forms ne modifie pas la structure du type sous-jacent ; il exige que les champs déclarés correspondent exactement au modèle."
+      }
+    ]
+  },
+  {
+    category: "Directives & Liaison [formField]",
+    question: "Quelle directive doit être importée et utilisée dans le template HTML d'un composant pour relier un champ `<input>` à un contrôle de formulaire Signal Forms ?",
+    hint: "Identifiez le nom du package de signaux d'Angular Forms et sa directive d'injection de champ.",
+    answer: "B",
+    options: [
+      {
+        label: "A",
+        text: "L'attribut HTML standard `name=\"nom\"` combiné avec l'attribut `required`.",
+        isCorrect: false,
+        rationale: "Les attributs HTML natifs ne suffisent pas à connecter l'élément aux signaux d'état du formulaire Angular."
+      },
+      {
+        label: "B",
+        text: "La directive `FormField` (importée depuis `@angular/forms/signals`) utilisée via la liaison `[formField]=\"formulaire.nom\"`.",
+        isCorrect: true,
+        rationale: "`[formField]` est la directive dédiée de l'approche Signal Forms pour lier l'élément de formulaire HTML à la propriété du formulaire typé."
+      },
+      {
+        label: "C",
+        text: "La directive `ReactiveFormsModule` utilisée via la liaison `formControlName=\"nom\"`.",
+        isCorrect: false,
+        rationale: "`formControlName` appartient à l'ancienne API Reactive Forms basée sur `FormGroup` et RxJS."
+      },
+      {
+        label: "D",
+        text: "La directive `FormsModule` utilisée via la liaison `[(ngModel)]=\"formulaire.nom\"`.",
+        isCorrect: false,
+        rationale: "`[(ngModel)]` est utilisé pour du binding simple et non pour lier un contrôle réactif issu d'une structure `form()`."
+      }
+    ]
+  },
+  {
+    category: "Signaux d'erreurs & Configuration",
+    question: "Considérez la règle de validation suivante définie pour un code postal belge (4 chiffres) :\n\n```ts\npattern(f.codePostal, /^[1-9][0-9]{3}$/, { message: '4 chiffres attendus (ex: 1000).' });\n```\n\nComment le message d'erreur défini dans l'objet de configuration sera-t-il accessible dans le template HTML ?",
+    hint: "Cherchez la collection de signaux réactifs exposée par chaque champ pour lire la liste des erreurs.",
+    answer: "D",
+    options: [
+      {
+        label: "A",
+        text: "En lisant directement la valeur brute du signal `formulaire.value()`.",
+        isCorrect: false,
+        rationale: "Le signal de valeur contient le modèle DTO saisi, alors que l'état de validation est consulté via les signaux d'état du contrôle (`errors()`, `invalid()`, etc.)."
+      },
+      {
+        label: "B",
+        text: "Par une variable globale du composant nommée `errorMessage` mise à jour automatiquement.",
+        isCorrect: false,
+        rationale: "Les messages sont encapsulés au niveau de l'état de chaque champ spécifique et non dans une variable globale."
+      },
+      {
+        label: "C",
+        text: "En utilisant la méthode `f.codePostal.getPatternMessage()` dans le template.",
+        isCorrect: false,
+        rationale: "L'API des Signal Forms s'appuie sur le signal universel `errors()` retournant un tableau d'erreurs."
+      },
+      {
+        label: "D",
+        text: "Via le signal `errors()` du champ, sous la propriété `message` des objets d'erreur contenus dans le tableau.",
+        isCorrect: true,
+        rationale: "Chaque champ expose un signal `errors()` retournant la liste des erreurs actives avec leurs propriétés `kind` et `message` personnalisées."
+      }
+    ]
+  },
+  {
+    category: "Cycle d'état : touched() vs dirty()",
+    question: "Quelle est la différence exacte entre les deux signaux d'état `touched()` et `dirty()` sur un champ de formulaire Angular ?",
+    hint: "Réfléchissez à l'action de quitter un champ (blur) par opposition au fait d'altérer sa valeur initiale.",
+    answer: "D",
+    options: [
+      {
+        label: "A",
+        text: "`touched()` signifie que le formulaire a été soumis au serveur, tandis que `dirty()` indique que le serveur a répondu.",
+        isCorrect: false,
+        rationale: "Ces deux états mesurent des interactions d'interface utilisateur (focus/blur et modification) côté client uniquement."
+      },
+      {
+        label: "B",
+        text: "`touched()` indique que le champ est valide, alors que `dirty()` indique qu'il contient une erreur de syntaxe.",
+        isCorrect: false,
+        rationale: "La validité d'un champ est gérée par les signaux `valid()` et `invalid()`, non par `touched` ou `dirty`."
+      },
+      {
+        label: "C",
+        text: "`dirty()` est utilisé uniquement pour les formulaires Signal Forms, alors que `touched()` est réservé à `[(ngModel)]`.",
+        isCorrect: false,
+        rationale: "Les deux concepts d'état existent dans toutes les générations de formulaires Angular pour suivre l'interaction utilisateur."
+      },
+      {
+        label: "D",
+        text: "`touched()` devient vrai lorsque l'utilisateur a visité puis quitté le champ (événement blur), tandis que `dirty()` devient vrai dès que la valeur du champ a été modifiée.",
+        isCorrect: true,
+        rationale: "Un simple passage dans un champ vide avec la touche Tab passe `touched()` à `true` sans modifier `dirty()`, alors qu'une frappe au clavier active `dirty()`."
+      }
+    ]
+  },
+  {
+    category: "Expérience utilisateur (UX) & Erreurs",
+    question: "Afin d'offrir une expérience utilisateur (UX) optimale, quelle est la condition préconisée dans le template pour afficher un message d'erreur rouge sous un champ de saisie ?",
+    hint: "Le message d'erreur ne doit s'afficher qu'APRÈS que l'utilisateur a quitté le champ qu'il n'a pas rempli correctement.",
+    answer: "A",
+    options: [
+      {
+        label: "A",
+        text: "`champ.touched() && champ.invalid()`",
+        isCorrect: true,
+        rationale: "Cette combinaison évite d'accuser l'utilisateur d'erreur dès l'affichage d'un formulaire vide et n'affiche le rouge qu'une fois que le champ a été visité et quitté en état invalide."
+      },
+      {
+        label: "B",
+        text: "`!champ.touched() && champ.dirty()`",
+        isCorrect: false,
+        rationale: "Si l'utilisateur modifie la valeur (`dirty`), le champ doit également être évalué une fois qu'il est quitté, et tester `!touched()` masquerait le message au moment du blur."
+      },
+      {
+        label: "C",
+        text: "`champ.invalid()` seul",
+        isCorrect: false,
+        rationale: "Tester `invalid()` seul afficherait immédiatement tout le formulaire en rouge dès son ouverture, ce qui produit une très mauvaise expérience utilisateur."
+      },
+      {
+        label: "D",
+        text: "`champ.dirty() || champ.valid()`",
+        isCorrect: false,
+        rationale: "Cette condition afficherait des erreurs même si le champ est valide (`valid() === true`), ce qui est illogique."
+      }
+    ]
+  },
+  {
+    category: "Syntaxe de template : Instruction @let",
+    question: "Dans le template Angular moderne ci-dessous, quel est le rôle de l'instruction `@let` ?\n\n```html\n@let champEmail = formulaire.email();\n<input [formField]=\"champEmail\" [class.is-invalid]=\"champEmail.touched() && champEmail.invalid()\" />\n```",
+    hint: "Considérez la lisibilité du code HTML quand une même expression doit être réétudiée 4 ou 5 fois.",
+    answer: "D",
+    options: [
+      {
+        label: "A",
+        text: "Elle convertit automatiquement la valeur texte du champ en un objet JSON complexe.",
+        isCorrect: false,
+        rationale: "`@let` ne réalise aucune conversion de type ou de formatage de données."
+      },
+      {
+        label: "B",
+        text: "Elle désactive la détection de changement d'Angular pour rendre le champ statique.",
+        isCorrect: false,
+        rationale: "`@let` ne modifie pas le comportement de la détection de changement ; elle se contente de créer un alias local."
+      },
+      {
+        label: "C",
+        text: "Elle déclare une variable globale JavaScript accessible depuis tous les autres composants de l'application.",
+        isCorrect: false,
+        rationale: "`@let` a une portée strictement limitée au template du composant où elle est déclarée."
+      },
+      {
+        label: "D",
+        text: "Elle crée un alias local réactif dans le template afin d'éviter d'appeler répétitivement `formulaire.email()` à plusieurs endroits.",
+        isCorrect: true,
+        rationale: "`@let` simplifie l'écriture des templates en stockant une référence réactive réutilisable dans le bloc HTML."
+      }
+    ]
+  },
+  {
+    category: "Validateurs personnalisés & validate()",
+    question: "Quelle est la signature et la valeur de retour attendue d'une fonction de validation personnalisée passée à `validate()` dans Signal Forms ?",
+    hint: "Pensez au contrat de retour : quoi renvoyer quand 'tout va bien' versus quand 'une erreur est détectée'.",
+    answer: "A",
+    options: [
+      {
+        label: "A",
+        text: "Elle reçoit un contexte contenant le signal `value` et doit retourner `undefined` si le champ est valide, ou un objet `{ kind, message }` si le champ est invalide.",
+        isCorrect: true,
+        rationale: "La fonction pure lit la valeur du champ réactivement et signale l'absence d'erreur par `undefined` ou fournit les détails de l'erreur sous forme d'objet."
+      },
+      {
+        label: "B",
+        text: "Elle doit lever une exception JavaScript (`throw new Error(...)`) dès qu'une règle métier n'est pas respectée.",
+        isCorrect: false,
+        rationale: "Le validateur est une fonction pure qui retourne une valeur descriptive d'erreur et ne doit pas interrompre le flux d'exécution avec une exception."
+      },
+      {
+        label: "C",
+        text: "Elle doit retourner un booléen : `true` si le champ contient une erreur et `false` s'il est valide.",
+        isCorrect: false,
+        rationale: "Un simple booléen ne permettrait pas de préciser le type d'erreur (`kind`) ni le message explicatif à destination de l'utilisateur."
+      },
+      {
+        label: "D",
+        text: "Elle retourne une promesse `Promise<boolean>` qui résout la valeur après un appel HTTP.",
+        isCorrect: false,
+        rationale: "`validate()` s'attend à une fonction synchrone retournant directement `undefined` ou un objet `{ kind, message }`."
+      }
+    ]
+  },
+  {
+    category: "Soumission sécurisée & submit()",
+    question: "Que garantit l'utilisation de la fonction `submit(this.formulaire, async () => { ... })` lors de la soumission d'un formulaire ?",
+    hint: "Considérez la garantie de sécurité apportée à l'exécution de la logique de soumission.",
+    answer: "B",
+    options: [
+      {
+        label: "A",
+        text: "Elle efface l'historique de navigation du navigateur pour empêcher le retour en arrière.",
+        isCorrect: false,
+        rationale: "`submit()` n'a pas d'interaction directe avec l'historique du navigateur."
+      },
+      {
+        label: "B",
+        text: "Le bloc de fonction de rappel (callback) ne sera exécuté QUE SI l'intégralité des champs du formulaire respecte toutes les règles de validation.",
+        isCorrect: true,
+        rationale: "`submit()` évalue l'arbre de formulaire et bloque catégoriquement l'exécution du callback si le moindre champ est invalide."
+      },
+      {
+        label: "C",
+        text: "Elle envoie automatiquement les données du formulaire sous forme de requête HTTP POST vers l'URL du serveur.",
+        isCorrect: false,
+        rationale: "`submit()` est une fonction de contrôle côté client ; l'envoi HTTP ou la mise à jour des services reste sous la responsabilité du développeur dans le callback."
+      },
+      {
+        label: "D",
+        text: "Elle réinitialise automatiquement tous les champs à leurs valeurs par défaut dès que le bouton est cliqué.",
+        isCorrect: false,
+        rationale: "La réinitialisation des champs doit être gérée explicitement si nécessaire ; `submit()` se concentre sur la validation et l'exécution sécurisée."
+      }
+    ]
+  },
+  {
+    category: "Comportement de submit() & UX",
+    question: "Lorsqu'une soumission est tentée sur un formulaire incomplet via `submit()`, que se passe-t-il au niveau visuel pour l'utilisateur ?",
+    hint: "Rappelez-vous comment l'état `touched()` influence la règle d'or d'affichage des erreurs.",
+    answer: "C",
+    options: [
+      {
+        label: "A",
+        text: "Une boîte de dialogue alerte native (`window.alert`) s'ouvre avec la liste brute de toutes les erreurs.",
+        isCorrect: false,
+        rationale: "Angular ne déclenche pas d'alerte native du navigateur ; il met à jour l'état des signaux pour laisser le template afficher les erreurs."
+      },
+      {
+        label: "B",
+        text: "Le formulaire masque automatiquement les champs invalides pour ne laisser apparaître que les champs valides.",
+        isCorrect: false,
+        rationale: "Les champs restent visibles pour permettre à l'utilisateur d'effectuer les corrections."
+      },
+      {
+        label: "C",
+        text: "Tous les champs invalides de l'arbre passent à l'état `touched()`, ce qui fait apparaître immédiatement tous les messages d'erreur masqués jusqu'alors.",
+        isCorrect: true,
+        rationale: "`submit()` force l'état `touched` sur tous les contrôles afin d'avertir clairement l'utilisateur des éléments restants à corriger."
+      },
+      {
+        label: "D",
+        text: "La page Web se rafraîchit automatiquement pour recharger l'état initial du composant.",
+        isCorrect: false,
+        rationale: "Le rafraîchissement de la page détruirait l'état de l'application SPA, ce qui est le contraire du comportement souhaité."
+      }
+    ]
+  },
+  {
+    category: "Architecture SPA & Services Singletons",
+    question: "Pourquoi les applications Angular sont-elles qualifiées de Single Page Applications (SPA) et quel est l'avantage direct pour les services Singletons ?",
+    hint: "Pensez à ce qui arrive à la mémoire vive (RAM) du navigateur lorsqu'une page Web ne subit pas de rechargement complet.",
+    answer: "B",
+    options: [
+      {
+        label: "A",
+        text: "Le routeur exécute tout le code TypeScript sur le serveur distants avant de renvoyer du HTML statique.",
+        isCorrect: false,
+        rationale: "Le routeur d'une SPA s'exécute côté client dans le navigateur de l'utilisateur."
+      },
+      {
+        label: "B",
+        text: "L'application est chargée une seule fois ; le routeur intercepte la navigation pour changer la vue sans recharger la page, préservant ainsi la mémoire vive et les singletons.",
+        isCorrect: true,
+        rationale: "En évitant le rechargement complet de la page (contrairement aux MPA classiques), les instances de services et leurs signaux restent vivants en mémoire d'un écran à l'autre."
+      },
+      {
+        label: "C",
+        text: "Elles sauvegardent automatiquement l'état des services sur le disque dur du client à chaque changement de route.",
+        isCorrect: false,
+        rationale: "La persistance sur disque dur (LocalStorage/APIs) relève de mécanismes explicites ; la SPA conserve ses singletons en mémoire vive (RAM)."
+      },
+      {
+        label: "D",
+        text: "Elles ne comportent physiquement qu'un seul fichier HTML et interdisent l'utilisation de plusieurs composants UI.",
+        isCorrect: false,
+        rationale: "Une SPA contient de nombreux composants UI modulaires permutés dynamiquement dans le template principal."
+      }
+    ]
+  },
+  {
+    category: "Routage & Lazy loading (loadComponent)",
+    question: "Dans la configuration des routes ci-dessous, quel est l'avantage d'utiliser la propriété `loadComponent` au lieu d'une propriété `component` classique ?\n\n```ts\nexport const routes: Routes = [\n  {\n    path: 'inscription',\n    loadComponent: () => import('./views/register/register.component').then(m => m.RegisterComponent)\n  }\n];\n```",
+    hint: "Réfléchissez à l'optimisation des performances lors du chargement initial d'une grande application.",
+    answer: "D",
+    options: [
+      {
+        label: "A",
+        text: "Elle garantit que le composant sera rechargé depuis le serveur à chaque fois que l'utilisateur clique sur le lien.",
+        isCorrect: false,
+        rationale: "`loadComponent` télécharge le paquet de code une seule fois lors du premier passage, puis le réutilise depuis la mémoire."
+      },
+      {
+        label: "B",
+        text: "Elle contourne la vérification des gardes de sécurité (`canActivate`) pour accélérer l'affichage.",
+        isCorrect: false,
+        rationale: "Les gardes de sécurité restent pleinement actives et sont exécutées avant le déclenchement de `loadComponent`."
+      },
+      {
+        label: "C",
+        text: "Elle transforme automatiquement le composant en un Service Web Worker d'arrière-plan.",
+        isCorrect: false,
+        rationale: "`loadComponent` est simplement une stratégie de découpage du code JavaScript (code splitting) pour le routeur."
+      },
+      {
+        label: "D",
+        text: "Elle permet le chargement différé (lazy loading) : le code du composant n'est téléchargé par le navigateur que si l'utilisateur visite cette route.",
+        isCorrect: true,
+        rationale: "Le lazy loading divise l'application en modules/fichiers distincts, économisant la bande passante et accélérant le démarrage initial de l'application."
+      }
+    ]
+  },
+  {
+    category: "Configuration Router : withComponentInputBinding",
+    question: "Quelle option de configuration est ABSOLUMENT INDISPENSABLE lors de l'appel à `provideRouter()` dans `app.config.ts` pour pouvoir recevoir des paramètres d'URL (`:id`) directement sous forme de signaux `input()` ?",
+    hint: "C'est l'un des pièges majeurs énoncés dans la fiche de dépannage de la séance.",
+    answer: "B",
+    options: [
+      {
+        label: "A",
+        text: "`withHashLocation()`",
+        isCorrect: false,
+        rationale: "Cette option active le routage par ancre `#` dans l'URL et n'a pas de rapport avec le binding d'inputs."
+      },
+      {
+        label: "B",
+        text: "`withComponentInputBinding()`",
+        isCorrect: true,
+        rationale: "Sans `withComponentInputBinding()`, Angular ne liera pas les paramètres de route aux propriétés `input()` du composant, qui resteront désespérément `undefined` sans message d'erreur explicite."
+      },
+      {
+        label: "C",
+        text: "`withDebugTracing()`",
+        isCorrect: false,
+        rationale: "Cette option affiche les événements du routeur dans la console pour le débogage."
+      },
+      {
+        label: "D",
+        text: "`withEnabledBlockingInitialNavigation()`",
+        isCorrect: false,
+        rationale: "Cette option gère le timing de la navigation initiale, pas la liaison des paramètres vers les signaux `input()`."
+      }
+    ]
+  },
+  {
+    category: "Navigation : routerLink vs href",
+    question: "Quelle est la différence fondamentale entre l'utilisation de `<a routerLink=\"/accueil\">` et `<a href=\"/accueil\">` dans une application Angular ?",
+    hint: "Pensez à l'impact sur l'état des services et des singletons lors du changement de page.",
+    answer: "D",
+    options: [
+      {
+        label: "A",
+        text: "Il n'y a aucune différence, `routerLink` est simplement un alias déprécié de `href` dans Angular 22.",
+        isCorrect: false,
+        rationale: "Les deux ont un comportement fondamentalement différent quant au rafraîchissement du document HTML et au maintien de la mémoire."
+      },
+      {
+        label: "B",
+        text: "`href` nécessite l'installation du module RxJS, tandis que `routerLink` utilise uniquement des promesses.",
+        isCorrect: false,
+        rationale: "`href` est un attribut HTML natif standard qui ne dépend d'aucune bibliothèque JavaScript."
+      },
+      {
+        label: "C",
+        text: "`routerLink` fonctionne uniquement vers des sites Web externes, alors que `href` est réservé à la navigation interne.",
+        isCorrect: false,
+        rationale: "C'est l'inverse : `href` est requis pour quitter l'application vers un site externe, tandis que `routerLink` gère la navigation interne."
+      },
+      {
+        label: "D",
+        text: "`href` provoque un rechargement complet de la page Web (détruisant la mémoire et les singletons), tandis que `routerLink` intercepte le clic pour naviguer en SPA sans rechargement.",
+        isCorrect: true,
+        rationale: "`routerLink` est la directive Angular qui communique avec le routeur interne pour permuter la vue sans solliciter un rechargement du navigateur."
+      }
+    ]
+  },
+  {
+    category: "Conteneur de routage : <router-outlet />",
+    question: "À quoi sert la balise `<router-outlet />` placée dans le composant principal `AppComponent` ?",
+    hint: "Considérez l'analogie du 'cadre photo' dont seul le contenu central change.",
+    answer: "D",
+    options: [
+      {
+        label: "A",
+        text: "Elle sert de zone d'affichage d'urgence pour les erreurs système non interceptées.",
+        isCorrect: false,
+        rationale: "`<router-outlet />` est le conteneur principal de rendu des vues de routes, pas un récepteur d'erreurs."
+      },
+      {
+        label: "B",
+        text: "Elle capture les formulaires soumis pour les envoyer directement à la base de données.",
+        isCorrect: false,
+        rationale: "Les formulaires sont soumis via des événements comme `(ngSubmit)` dans leurs composants respectifs."
+      },
+      {
+        label: "C",
+        text: "Elle affiche la liste de tous les hyperliens de navigation de l'application sous forme de menu déroulant.",
+        isCorrect: false,
+        rationale: "Le menu de navigation est construit par le développeur à l'aide de balises de liens `<a routerLink=\"...\">`."
+      },
+      {
+        label: "D",
+        text: "Elle agit comme un cadre dynamique dans lequel le routeur insère et permute la vue active correspondant à l'URL courante.",
+        isCorrect: true,
+        rationale: "`<router-outlet />` marque l'emplacement dans le template où le composant associé à la route active doit être affiché."
+      }
+    ]
+  },
+  {
+    category: "Capture de paramètres : input.required()",
+    question: "Dans un composant affichant le détail d'un membre à partir de la route `membres/:id`, quelle est la manière moderne basée sur les signaux pour récupérer la valeur du paramètre `:id` ?",
+    hint: "Pensez à l'approche Signal-First qui élimine le besoin de souscriptions `ActivatedRoute`.",
+    answer: "D",
+    options: [
+      {
+        label: "A",
+        text: "Utiliser le décorateur `@Input() id!: string;` combiné avec l'interface `OnInit`.",
+        isCorrect: false,
+        rationale: "Bien que le décorateur `@Input()` traditionnel fonctionne, le standard Signal-First d'Angular 22 préconise l'utilisation de `input()` ou `input.required()`."
+      },
+      {
+        label: "B",
+        text: "Souscrire manuellement à `inject(ActivatedRoute).paramMap.subscribe(...)` dans le constructeur.",
+        isCorrect: false,
+        rationale: "C'est l'ancienne approche verbeuse basée sur RxJS qui nécessitait la gestion du nettoyage des abonnements."
+      },
+      {
+        label: "C",
+        text: "Lire la variable globale `window.location.href` et effectuer un découpage de chaîne de caractères (`.split('/')`).",
+        isCorrect: false,
+        rationale: "Découper l'URL manuellement contourne le framework et prive le composant de la réactivité offerte par le routeur d'Angular."
+      },
+      {
+        label: "D",
+        text: "Déclarer `readonly id = input.required<string>();` dans le composant.",
+        isCorrect: true,
+        rationale: "Grâce à `withComponentInputBinding()`, le paramètre de route est automatiquement injecté sous la forme d'un signal `input` fortement typé."
+      }
+    ]
+  },
+  {
+    category: "Gardes de route & Redirection (UrlTree)",
+    question: "Examinez la garde de route suivante. Que doit retourner cette fonction pour rediriger l'utilisateur vers la page d'accueil si la ressource demandée n'existe pas ?\n\n```ts\nexport const membreExisteGuard: CanActivateFn = (route) => {\n  const annuaire = inject(UserDirectoryService);\n  const router = inject(Router);\n  const id = route.paramMap.get('id');\n\n  if (id && annuaire.trouverParId(id)) {\n    return true;\n  }\n  // Que renvoyer ici pour rediriger proprement ?\n};\n```",
+    hint: "Cherchez la méthode du service `Router` permettant de fabriquer un arbre d'URL de redirection.",
+    answer: "D",
+    options: [
+      {
+        label: "A",
+        text: "`return null;`",
+        isCorrect: false,
+        rationale: "Un garde de route `CanActivateFn` doit retourner un booléen, un `UrlTree` ou leurs équivalents réactifs/asynchrones, pas `null`."
+      },
+      {
+        label: "B",
+        text: "`return false;`",
+        isCorrect: false,
+        rationale: "Renvoyer `false` bloque simplement la navigation et laisse l'utilisateur sur la page actuelle sans effectuer de redirection vers l'accueil."
+      },
+      {
+        label: "C",
+        text: "`return new Error('Membre introuvable');`",
+        isCorrect: false,
+        rationale: "Renvoyer une erreur ferait planter la navigation au lieu de procéder à une redirection contrôlée."
+      },
+      {
+        label: "D",
+        text: "`return router.createUrlTree(['/accueil']);`",
+        isCorrect: true,
+        rationale: "Renvoyer un `UrlTree` créé via `router.createUrlTree()` annule la navigation en cours et redirige proprement l'utilisateur vers la nouvelle route."
+      }
+    ]
+  },
+  {
+    category: "Encapsulation de service & Signaux privés",
+    question: "Observez l'implémentation du service ci-dessous. Comment la mise à jour de la liste des membres est-elle sécurisée contre les modifications externes indésirables ?\n\n```ts\n@Injectable({ providedIn: 'root' })\nexport class UserDirectoryService {\n  readonly #membres = signal<UserAccount[]>([]);\n  readonly membres = this.#membres.asReadonly();\n\n  enregistrer(m: UserAccount): void {\n    this.#membres.update(liste => [...liste, m]);\n  }\n}\n```",
+    hint: "Examinez l'utilisation du champ privé `#` et la méthode `asReadonly()`.",
+    answer: "C",
+    options: [
+      {
+        label: "A",
+        text: "Toutes les méthodes du service sont automatiquement converties en gardes de route asynchrones.",
+        isCorrect: false,
+        rationale: "Un service gère la logique métier et l'état, alors que les gardes de route gèrent les autorisations d'accès aux URLs."
+      },
+      {
+        label: "B",
+        text: "Le décorateur `@Injectable({ providedIn: 'root' })` verrouille le fichier en lecture seule pour le compilateur.",
+        isCorrect: false,
+        rationale: "`providedIn: 'root'` définit le périmètre d'injection du singleton, pas la mutabilité des signaux internes."
+      },
+      {
+        label: "C",
+        text: "Le signal modifiable est privé (`#membres`), et seule une version en lecture seule (`asReadonly()`) est exposée publiquement aux composants.",
+        isCorrect: true,
+        rationale: "Ce pattern d'encapsulation (déjà vu en S14) empêche les composants d'altérer directement l'état du service sans passer par ses méthodes d'action (`enregistrer`)."
+      },
+      {
+        label: "D",
+        text: "La méthode `enregistrer` utilise la méthode `.mutate()` pour modifier l'objet original sur le disque dur.",
+        isCorrect: false,
+        rationale: "L'opération utilise une mise à jour immuable avec le spread operator (`[...liste, m]`) via `.update()`, et cela se passe uniquement en RAM."
+      }
+    ]
+  },
+  {
+    category: "Réactivité inter-composants & Singletons",
+    question: "Que se passe-t-il pour le compteur de membres `annuaire.total()` affiché sur la page d'accueil lorsqu'un utilisateur remplit le formulaire d'inscription, le soumet avec succès, puis est redirigé vers la liste ?",
+    hint: "Réfléchissez à l'effet combiné d'un service Singleton et de la réactivité des signaux d'Angular.",
+    answer: "B",
+    options: [
+      {
+        label: "A",
+        text: "Il provoque une erreur de navigation car deux composants ne peuvent pas lire le même service en même temps.",
+        isCorrect: false,
+        rationale: "L'injection de dépendances d'Angular permet à un nombre illimité de composants de consommer le même service singleton."
+      },
+      {
+        label: "B",
+        text: "Il passe automatiquement de 2 à 3 sans aucun rafraîchissement manuel de la page, car le service est un singleton préservé pendant la navigation SPA.",
+        isCorrect: true,
+        rationale: "Comme la page n'est jamais rechargée, l'instance unique du service conserve l'état mis à jour et le signal `computed` recalcule le total instantanément."
+      },
+      {
+        label: "C",
+        text: "Il retombe à 0 car chaque changement de route réinitialise tous les services injectés dans l'application.",
+        isCorrect: false,
+        rationale: "Les services déclarés dans `providedIn: 'root'` sont des singletons qui survivent aux changements de routes dans une SPA."
+      },
+      {
+        label: "D",
+        text: "Il reste à 2 jusqu'à ce que l'utilisateur appuie manuellement sur la touche F5 de son navigateur.",
+        isCorrect: false,
+        rationale: "L'architecture réactive à base de signaux garantit la mise à jour immédiate des vues dépendantes sans action manuelle."
+      }
+    ]
+  },
+  {
+    category: "Cycle de vie des données & Persistance RAM",
+    question: "Pendant la démonstration, quel événement provoque la perte totale des données inscrites en mémoire vive (RAM) et ramène la liste des membres à son état initial ?",
+    hint: "Considérez l'inconvénient principal du stockage de données uniquement en mémoire vive sans couche de persistance.",
+    answer: "A",
+    options: [
+      {
+        label: "A",
+        text: "Un rafraîchissement complet de la page dans le navigateur (appui sur la touche F5).",
+        isCorrect: true,
+        rationale: "Un rafraîchissement de page reconstruit totalement l'environnement JavaScript du navigateur, effaçant toutes les instances de services vivantes en RAM."
+      },
+      {
+        label: "B",
+        text: "L'utilisation de la fonction `submit()` sur un formulaire 100% valide.",
+        isCorrect: false,
+        rationale: "La soumission valide ajoute de nouvelles entités au service et ne réinitialise pas l'état existant."
+      },
+      {
+        label: "C",
+        text: "L'exécution de la garde de route `CanActivateFn` lors d'un accès réussi à une fiche membre.",
+        isCorrect: false,
+        rationale: "La garde de route vérifie simplement l'existence d'une donnée et ne vide en aucun cas la mémoire."
+      },
+      {
+        label: "D",
+        text: "La navigation entre l'accueil et le formulaire via un lien `<a routerLink=\"/inscription\">`.",
+        isCorrect: false,
+        rationale: "`routerLink` effectue une navigation SPA qui conserve scrupuleusement la mémoire vive et l'état des services."
+      }
+    ]
+  },
+  {
+    category: "Dépannage TP : Route Inputs & Configuration",
+    question: "Un étudiant signale en TP que dans son composant `MemberDetailComponent`, la propriété `readonly id = input.required<string>();` reste désespérément `undefined` lorsqu'il navigue sur `/membres/USR-A101`. Quel est le premier réflexe de dépannage à avoir ?",
+    hint: "Consultez la première ligne du tableau de la 'Fiche de dépannage TP'.",
+    answer: "D",
+    options: [
+      {
+        label: "A",
+        text: "Remplacer l'utilisation de `input.required` par un appel synchrone à `localStorage.getItem('id')`.",
+        isCorrect: false,
+        rationale: "Les paramètres d'URL sont gérés par le routeur d'Angular et non par le LocalStorage."
+      },
+      {
+        label: "B",
+        text: "Ajouter la directive `[(ngModel)]` directement sur le composant `MemberDetailComponent`.",
+        isCorrect: false,
+        rationale: "`ngModel` est une directive d'édition de formulaire et n'a aucun lien avec la capture des paramètres de route."
+      },
+      {
+        label: "C",
+        text: "Redémarrer le serveur backend Java/C# pour régénérer la base de données.",
+        isCorrect: false,
+        rationale: "Le problème se situe sur la configuration du routeur Angular côté client, pas au niveau du serveur distant."
+      },
+      {
+        label: "D",
+        text: "Vérifier que `withComponentInputBinding()` a bien été ajouté dans le `provideRouter()` au niveau du fichier `app.config.ts`.",
+        isCorrect: true,
+        rationale: "L'absence de `withComponentInputBinding()` dans la configuration du routeur est la cause n°1 de non-injection des paramètres d'URL dans les signaux `input()`."
+      }
+    ]
+  }
+];
+
+let currentQ = 0;
+let correctCount = 0;
+let answered = false;
+let userAnswers = [];
+
+// Formate les extraits de code inline, guillemets et blocs de code
+function formatCode(text) {
+  if (!text) return '';
+
+  // 1. Extraire les blocs de code multi-lignes ```ts ... ``` pour éviter que des balises comme <input> soient interprétées
+  const codeBlocks = [];
+  let processed = text.replace(/```(?:ts|typescript|js|html)?\r?\n([\s\S]*?)```/g, (match, code) => {
+    const placeholder = `___CODEBLOCK_${codeBlocks.length}___`;
+    const escapedCode = code
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    codeBlocks.push(`<pre class="code-box"><code>${escapedCode.trim()}</code></pre>`);
+    return placeholder;
+  });
+
+  // 2. Extraire le code inline entre backticks `...`
+  const inlineCodes = [];
+  processed = processed.replace(/`([^`]+)`/g, (match, code) => {
+    const placeholder = `___INLINECODE_${inlineCodes.length}___`;
+    const escapedCode = code
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    inlineCodes.push(`<span class="code-term">${escapedCode}</span>`);
+    return placeholder;
+  });
+
+  // 3. Échapper le reste du texte
+  processed = processed
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  // 4. Mots-clés isolés entre quotes '...', sans capturer les élisions françaises
+  processed = processed.replace(/(?<![a-zA-ZÀ-ÿ0-9_])'([a-zA-Z0-9_\-\.\/@\(\)= ]+)'(?![a-zA-ZÀ-ÿ0-9_])/g, '<span class="code-term">$1</span>');
+
+  // 5. Sauts de ligne
+  processed = processed.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+
+  // 6. Restaurer les fragments
+  inlineCodes.forEach((html, i) => {
+    processed = processed.replace(`___INLINECODE_${i}___`, html);
+  });
+  codeBlocks.forEach((html, i) => {
+    processed = processed.replace(`___CODEBLOCK_${i}___`, html);
+  });
+
+  return processed;
+}
+
+function init() {
+  setupTheme();
+  setupKeyboard();
+  renderQuestion(0);
+  
+  document.getElementById('next-btn').addEventListener('click', handleNext);
+  document.getElementById('restart-btn').addEventListener('click', handleRestart);
+  document.getElementById('toggle-review-btn').addEventListener('click', handleToggleReview);
+  document.getElementById('hint-toggle-btn').addEventListener('click', toggleHint);
+}
+
+// Gestion du Thème Clair / Sombre avec persistance
+function setupTheme() {
+  const toggleBtn = document.getElementById('theme-toggle');
+  const icon = document.getElementById('theme-icon');
+  const text = document.getElementById('theme-text');
+  
+  const saved = localStorage.getItem('angular_quiz_theme_s15') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  updateThemeUI(saved);
+  
+  toggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('angular_quiz_theme_s15', next);
+    updateThemeUI(next);
+  });
+  
+  function updateThemeUI(t) {
+    if (t === 'dark') {
+      icon.textContent = '☀️';
+      text.textContent = 'Mode clair';
+    } else {
+      icon.textContent = '🌙';
+      text.textContent = 'Mode sombre';
+    }
+  }
+}
+
+function renderQuestion(index) {
+  answered = false;
+  const q = quizData[index];
+  
+  // Barre de progression
+  const progressPct = ((index) / quizData.length) * 100;
+  document.getElementById('progress-fill').style.width = progressPct + '%';
+  document.getElementById('progress-q-label').textContent = `Question ${index + 1} sur ${quizData.length}`;
+  document.getElementById('progress-score-pill').textContent = index > 0 
+    ? `Score : ${correctCount}/${index} (${Math.round((correctCount / index) * 100)}%)` 
+    : `Score : 0/0`;
+
+  // Métadonnées
+  document.getElementById('q-index-badge').textContent = `Question ${index < 9 ? '0' + (index + 1) : index + 1}`;
+  document.getElementById('q-category-tag').textContent = q.category || 'Formulaires & Routage';
+  document.getElementById('q-counter').textContent = `${index + 1} / ${quizData.length}`;
+
+  // Texte de la question
+  document.getElementById('q-text').innerHTML = formatCode(q.question);
+
+  // Indice
+  const hintBody = document.getElementById('hint-body');
+  hintBody.innerHTML = formatCode(q.hint);
+  hintBody.classList.remove('open');
+  document.getElementById('hint-btn-label').textContent = "Afficher un indice";
+
+  // Carte de feedback & Bouton suivant
+  const fcard = document.getElementById('feedback-card');
+  fcard.style.display = 'none';
+  fcard.className = 'feedback-card';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'none';
+  if (index === quizData.length - 1) {
+    document.getElementById('next-btn-text').textContent = "Voir mes résultats 🎉";
+  } else {
+    document.getElementById('next-btn-text').textContent = "Question suivante";
+  }
+
+  // Options de réponse
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+
+  q.options.forEach((opt, optIdx) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'option-item-wrapper';
+
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.type = 'button';
+    btn.dataset.idx = optIdx;
+    btn.innerHTML = `
+      <span class="opt-key-circle">${opt.label}</span>
+      <span class="opt-content">${formatCode(opt.text)}</span>
+      <span class="opt-status-icon"></span>
+    `;
+
+    const note = document.createElement('div');
+    note.className = 'option-inline-feedback';
+    note.dataset.forIdx = optIdx;
+
+    btn.addEventListener('click', () => selectOption(optIdx));
+    
+    wrapper.appendChild(btn);
+    wrapper.appendChild(note);
+    grid.appendChild(wrapper);
+  });
+}
+
+function selectOption(selectedIdx) {
+  if (answered) return;
+  answered = true;
+
+  const q = quizData[currentQ];
+  const selectedOpt = q.options[selectedIdx];
+  const isCorrect = selectedOpt.isCorrect;
+  userAnswers[currentQ] = selectedIdx;
+
+  if (isCorrect) {
+    correctCount++;
+  }
+
+  const optionBtns = document.querySelectorAll('.option-btn');
+  optionBtns.forEach(btn => btn.disabled = true);
+
+  const selectedBtn = optionBtns[selectedIdx];
+  const selectedStatus = selectedBtn.querySelector('.opt-status-icon');
+  
+  if (isCorrect) {
+    selectedBtn.classList.add('selected-correct');
+    selectedStatus.textContent = '✓';
+  } else {
+    selectedBtn.classList.add('selected-incorrect');
+    selectedStatus.textContent = '✕';
+
+    const correctIdx = q.options.findIndex(o => o.isCorrect);
+    if (correctIdx !== -1) {
+      const correctBtn = optionBtns[correctIdx];
+      correctBtn.classList.add('revealed-correct');
+      const correctStatus = correctBtn.querySelector('.opt-status-icon');
+      correctStatus.textContent = '✓';
+    }
+  }
+
+  // Atténuer les options neutres non sélectionnées
+  optionBtns.forEach(btn => {
+    if (!btn.classList.contains('selected-correct') && 
+        !btn.classList.contains('selected-incorrect') && 
+        !btn.classList.contains('revealed-correct')) {
+      btn.classList.add('dimmed');
+    }
+  });
+
+  // Afficher le feedback spécifique sous chaque option
+  q.options.forEach((opt, idx) => {
+    const noteEl = document.querySelector(`.option-inline-feedback[data-for-idx="${idx}"]`);
+    if (noteEl && opt.rationale) {
+      noteEl.classList.add('show');
+      if (opt.isCorrect) {
+        noteEl.classList.add('correct-note');
+        noteEl.innerHTML = `<strong>✓ Justification :</strong> ${formatCode(opt.rationale)}`;
+      } else if (idx === selectedIdx) {
+        noteEl.classList.add('incorrect-note');
+        noteEl.innerHTML = `<strong>✕ Précision :</strong> ${formatCode(opt.rationale)}`;
+      }
+    }
+  });
+
+  // Afficher la carte de feedback principale
+  const fcard = document.getElementById('feedback-card');
+  const fheader = document.getElementById('feedback-header');
+  const fbody = document.getElementById('feedback-body');
+
+  fcard.style.display = 'block';
+
+  const correctOpt = q.options.find(o => o.isCorrect);
+
+  if (isCorrect) {
+    fcard.className = 'feedback-card correct';
+    fheader.innerHTML = '<span>✓</span> <span>Excellente réponse !</span>';
+    fbody.innerHTML = `<strong>Justification métier :</strong> ${formatCode(selectedOpt.rationale)}`;
+  } else {
+    fcard.className = 'feedback-card incorrect';
+    fheader.innerHTML = `<span>✕</span> <span>Ce n'est pas tout à fait ça. La bonne réponse est l'option ${correctOpt.label}.</span>`;
+    fbody.innerHTML = `
+      <div style="margin-bottom: 8px;"><strong>Pourquoi votre choix (${selectedOpt.label}) est incorrect :</strong><br>${formatCode(selectedOpt.rationale)}</div>
+      <div><strong>Pourquoi l'option ${correctOpt.label} est la bonne réponse :</strong><br>${formatCode(correctOpt.rationale)}</div>
+    `;
+  }
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'flex';
+  nextBtn.focus();
+}
+
+function toggleHint() {
+  const hintBody = document.getElementById('hint-body');
+  const label = document.getElementById('hint-btn-label');
+  hintBody.classList.toggle('open');
+  if (hintBody.classList.contains('open')) {
+    label.textContent = "Masquer l'indice";
+  } else {
+    label.textContent = "Afficher un indice";
+  }
+}
+
+function handleNext() {
+  currentQ++;
+  if (currentQ < quizData.length) {
+    renderQuestion(currentQ);
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById('question-card').style.display = 'none';
+  document.getElementById('progress-container').style.display = 'none';
+  document.getElementById('results-card').style.display = 'block';
+
+  const total = quizData.length;
+  const pct = Math.round((correctCount / total) * 100);
+
+  const stroke = document.getElementById('circle-score-stroke');
+  stroke.setAttribute('stroke-dasharray', `${pct}, 100`);
+
+  document.getElementById('score-percent-text').textContent = `${pct}%`;
+  document.getElementById('stat-correct').textContent = correctCount;
+  document.getElementById('stat-incorrect').textContent = total - correctCount;
+  document.getElementById('stat-total').textContent = total;
+
+  const msgEl = document.getElementById('results-message');
+  const iconEl = document.getElementById('results-icon');
+
+  if (pct >= 90) {
+    iconEl.textContent = '🏆';
+    msgEl.innerHTML = `<strong>Excellente maîtrise !</strong> Vous maîtrisez parfaitement les Signal Forms d'Angular 22, le routage moderne SPA, les validateurs déclaratifs et la gestion de la mémoire par services Singletons.`;
+    launchConfetti();
+  } else if (pct >= 75) {
+    iconEl.textContent = '🚀';
+    msgEl.innerHTML = `<strong>Très bon travail !</strong> Les principes fondamentaux (état touched/dirty, lazy loading, directive [formField], inputs de routes) sont bien assimilés.`;
+    launchConfetti();
+  } else if (pct >= 50) {
+    iconEl.textContent = '👍';
+    msgEl.innerHTML = `<strong>Bases acquises !</strong> Les concepts généraux sont compris, mais veillez à bien revoir la configuration de \`withComponentInputBinding()\` et le comportement de \`submit()\`.`;
+  } else {
+    iconEl.textContent = '📚';
+    msgEl.innerHTML = `<strong>En cours d'apprentissage !</strong> Prenez le temps de relire la synthèse de la séance 15 sur les formulaires réactifs et le routage, puis retentez votre chance !`;
+  }
+}
+
+function handleToggleReview() {
+  const container = document.getElementById('review-container');
+  const btn = document.getElementById('toggle-review-btn');
+  const list = document.getElementById('review-list');
+
+  if (container.style.display === 'block') {
+    container.style.display = 'none';
+    btn.innerHTML = '<span>📋 Voir le corrigé complet</span>';
+  } else {
+    container.style.display = 'block';
+    btn.innerHTML = '<span>Masquer le corrigé ▴</span>';
+
+    list.innerHTML = '';
+    quizData.forEach((q, qIdx) => {
+      const userIdx = userAnswers[qIdx];
+      const isGood = userIdx !== undefined && q.options[userIdx].isCorrect;
+
+      const card = document.createElement('div');
+      card.className = 'review-item';
+
+      const header = document.createElement('div');
+      header.className = 'review-item-header';
+      header.innerHTML = `
+        <div class="review-item-title">
+          <span>${isGood ? '✅' : '❌'}</span>
+          <span><strong>Q${qIdx + 1}.</strong> ${q.question.replace(/```[\s\S]*?```/g, '[Code]').substring(0, 75)}...</span>
+        </div>
+        <span style="font-size: 12px; color: var(--text-dim);">Détails ▾</span>
+      `;
+
+      const body = document.createElement('div');
+      body.className = 'review-item-body';
+
+      let optionsHtml = '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">';
+      q.options.forEach((opt, oIdx) => {
+        const wasUser = oIdx === userIdx;
+        const wasCorrect = opt.isCorrect;
+        let borderCol = 'var(--opt-border)';
+        let bgCol = 'transparent';
+        let badge = '';
+
+        if (wasCorrect) {
+          borderCol = '#10b981';
+          bgCol = 'rgba(16, 185, 129, 0.08)';
+          badge = ' <strong style="color: #10b981;">(Bonne réponse)</strong>';
+        }
+        if (wasUser && !wasCorrect) {
+          borderCol = '#ef4444';
+          bgCol = 'rgba(239, 68, 68, 0.08)';
+          badge = ' <strong style="color: #ef4444;">(Votre choix)</strong>';
+        }
+
+        optionsHtml += `
+          <div style="padding: 10px 14px; border: 1px solid ${borderCol}; background: ${bgCol}; border-radius: 8px; font-size: 13.5px;">
+            <div><strong>${opt.label}.</strong> ${formatCode(opt.text)}${badge}</div>
+            <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">↳ ${formatCode(opt.rationale)}</div>
+          </div>
+        `;
+      });
+      optionsHtml += '</div>';
+
+      body.innerHTML = `
+        <div style="font-weight: 600; font-size: 14px; color: var(--text-main); margin-bottom: 8px;">${formatCode(q.question)}</div>
+        ${optionsHtml}
+      `;
+
+      header.addEventListener('click', () => {
+        body.classList.toggle('open');
+      });
+
+      card.appendChild(header);
+      card.appendChild(body);
+      list.appendChild(card);
+    });
+  }
+}
+
+function handleRestart() {
+  currentQ = 0;
+  correctCount = 0;
+  answered = false;
+  userAnswers = [];
+
+  document.getElementById('results-card').style.display = 'none';
+  document.getElementById('review-container').style.display = 'none';
+  document.getElementById('toggle-review-btn').innerHTML = '<span>📋 Voir le corrigé complet</span>';
+  document.getElementById('progress-container').style.display = 'block';
+  document.getElementById('question-card').style.display = 'block';
+
+  renderQuestion(0);
+}
+
+function setupKeyboard() {
+  window.addEventListener('keydown', (e) => {
+    const key = e.key.toUpperCase();
+
+    if (document.getElementById('results-card').style.display === 'block') {
+      if (e.key === 'Enter') handleRestart();
+      return;
+    }
+
+    if (answered) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleNext();
+      }
+      return;
+    }
+
+    const q = quizData[currentQ];
+    if (!q) return;
+
+    let targetIdx = -1;
+    if (key === 'A' || key === '1') targetIdx = 0;
+    else if (key === 'B' || key === '2') targetIdx = 1;
+    else if (key === 'C' || key === '3') targetIdx = 2;
+    else if (key === 'D' || key === '4') targetIdx = 3;
+
+    if (targetIdx >= 0 && targetIdx < q.options.length) {
+      e.preventDefault();
+      selectOption(targetIdx);
+    }
+
+    if (key === 'H' || key === 'I') {
+      e.preventDefault();
+      toggleHint();
+    }
+  });
+}
+
+function launchConfetti() {
+  const canvas = document.getElementById('confetti');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pieces = [];
+  const colors = ['#3178c6', '#6366f1', '#7c3aed', '#10b981', '#fbbf24', '#38bdf8'];
+
+  for (let i = 0; i < 90; i++) {
+    pieces.push({
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      vx: (Math.random() - 0.5) * 16,
+      vy: (Math.random() - 0.7) * 16,
+      size: Math.random() * 8 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      decay: Math.random() * 0.015 + 0.008
+    });
+  }
+
+  let animId;
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let active = false;
+
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.25;
+      p.alpha -= p.decay;
+
+      if (p.alpha > 0) {
+        active = true;
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        ctx.restore();
+      }
+    });
+
+    if (active) {
+      animId = requestAnimationFrame(loop);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      cancelAnimationFrame(animId);
+    }
+  }
+
+  loop();
+}
+
+// Initialisation au chargement
+init();
+</script>
+</body>
+</html>
