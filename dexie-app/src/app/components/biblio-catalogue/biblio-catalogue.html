@@ -1,0 +1,87 @@
+<nav class="navbar navbar-dark bg-primary shadow-sm mb-4">
+  <div class="container">
+    <span class="navbar-brand fw-bold mb-0 h1">BiblioTech</span>
+    <div class="d-flex gap-2">
+      <span class="badge text-bg-light">
+        {{ service.livres().length }} titre(s)
+      </span>
+      <span class="badge text-bg-warning">
+        {{ service.totalExemplaires() }} exemplaire(s)
+      </span>
+    </div>
+  </div>
+</nav>
+
+<main class="container pb-5">
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">
+      Ajouter un livre au catalogue
+    </div>
+    <div class="card-body">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-2">
+          <input #isbn class="form-control" placeholder="ISBN (ex: 978-2)" />
+        </div>
+        <div class="col-md-4">
+          <input #titre class="form-control" placeholder="Titre du livre" />
+        </div>
+        <div class="col-md-3">
+          <input #genres class="form-control" placeholder="Genres (ex: SF, Aventure)" />
+        </div>
+        <div class="col-md-1">
+          <input #nb type="number" min="0" value="1" class="form-control" />
+        </div>
+        <div class="col-md-2">
+          <button
+            class="btn btn-primary w-100"
+            (click)="ajouter(isbn.value, titre.value, genres.value, +nb.value)"
+          >
+            Ajouter
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-group mb-3 shadow-sm">
+    <span class="input-group-text bg-white">Rechercher</span>
+    <input
+      #search
+      class="form-control"
+      placeholder="Rechercher par titre..."
+      (input)="chercher(search.value)"
+    />
+  </div>
+
+  @if (livresAffiches().length === 0) {
+    <div class="alert alert-info mb-0">
+      Aucun livre dans le catalogue pour le moment.
+    </div>
+  } @else {
+    <div class="list-group shadow-sm">
+      @for (livre of livresAffiches(); track livre.id) {
+        <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+          <div>
+            <div class="fw-bold">{{ livre.titre }}</div>
+            <small class="text-muted">ISBN : {{ livre.isbn }}</small>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            @if (livre.estDisponible()) {
+              <span class="badge text-bg-success">
+                {{ livre.nbExemplaires }} dispo
+              </span>
+              <button
+                class="btn btn-outline-primary btn-sm"
+                (click)="emprunter(livre.id)"
+              >
+                Emprunter
+              </button>
+            } @else {
+              <span class="badge text-bg-secondary">Indisponible</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</main>
