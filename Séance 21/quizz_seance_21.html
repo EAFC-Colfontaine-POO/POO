@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz POO — Tests Unitaires & Vitest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      
+      --bg-page: #090d16;
+      --bg-ambient-1: rgba(99, 102, 241, 0.16);
+      --bg-ambient-2: rgba(236, 72, 153, 0.12);
+      --card-bg: rgba(18, 24, 38, 0.85);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --brand-blue: #3b82f6;
+      --brand-indigo: #6366f1;
+      --brand-purple: #8b5cf6;
+      --brand-gradient: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+      
+      --opt-bg: rgba(255, 255, 255, 0.03);
+      --opt-border: rgba(255, 255, 255, 0.08);
+      --opt-hover-bg: rgba(255, 255, 255, 0.06);
+      --opt-hover-border: rgba(99, 102, 241, 0.45);
+      
+      --correct-bg: rgba(16, 185, 129, 0.12);
+      --correct-border: #10b981;
+      --correct-text: #34d399;
+      --correct-badge-bg: #10b981;
+      --correct-badge-text: #ffffff;
+      
+      --incorrect-bg: rgba(239, 68, 68, 0.12);
+      --incorrect-border: #ef4444;
+      --incorrect-text: #f87171;
+      --incorrect-badge-bg: #ef4444;
+      --incorrect-badge-text: #ffffff;
+      
+      --hint-bg: rgba(245, 158, 11, 0.08);
+      --hint-border: rgba(245, 158, 11, 0.25);
+      --hint-text: #fbbf24;
+      
+      --code-bg: rgba(255, 255, 255, 0.08);
+      --code-border: rgba(255, 255, 255, 0.12);
+      --code-color: #38bdf8;
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-ambient-1: rgba(99, 102, 241, 0.08);
+      --bg-ambient-2: rgba(236, 72, 153, 0.06);
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: rgba(226, 232, 240, 0.9);
+      --card-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+      
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #94a3b8;
+      
+      --opt-bg: #ffffff;
+      --opt-border: #e2e8f0;
+      --opt-hover-bg: #f8fafc;
+      --opt-hover-border: #6366f1;
+      
+      --correct-bg: #ecfdf5;
+      --correct-border: #10b981;
+      --correct-text: #065f46;
+      --correct-badge-bg: #10b981;
+      --correct-badge-text: #ffffff;
+      
+      --incorrect-bg: #fef2f2;
+      --incorrect-border: #ef4444;
+      --incorrect-text: #991b1b;
+      --incorrect-badge-bg: #ef4444;
+      --incorrect-badge-text: #ffffff;
+      
+      --hint-bg: #fffbeb;
+      --hint-border: #fde68a;
+      --hint-text: #92400e;
+      
+      --code-bg: #f1f5f9;
+      --code-border: #cbd5e1;
+      --code-color: #0284c7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      background-image: 
+        radial-gradient(circle at 15% 12%, var(--bg-ambient-1) 0%, transparent 45%),
+        radial-gradient(circle at 85% 88%, var(--bg-ambient-2) 0%, transparent 45%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 24px 16px 60px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .quiz-container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(12px);
+    }
+    .theme-toggle:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .keyboard-badge {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      padding: 4px 12px;
+      border-radius: 6px;
+    }
+    @media (min-width: 640px) {
+      .keyboard-badge { display: inline-flex; align-items: center; gap: 6px; }
+    }
+
+    /* Header Hero */
+    .header-hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .course-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 16px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border-radius: 9999px;
+      background: rgba(99, 102, 241, 0.12);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a5b4fc;
+      box-shadow: 0 0 10px #a5b4fc;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .quiz-title {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+      background: var(--brand-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .quiz-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto 16px;
+      font-weight: 500;
+    }
+
+    .tags-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .tag-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      color: var(--text-muted);
+    }
+
+    /* Progress section */
+    .progress-section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .progress-q-label {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .progress-score-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 9999px;
+      height: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+    [data-theme="light"] .progress-track {
+      background: #e2e8f0;
+    }
+
+    .progress-bar-fill {
+      background: var(--brand-gradient);
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
+    }
+
+    /* Card Component */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(16px);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .q-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .q-index-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #818cf8;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 3px 12px;
+      border-radius: 9999px;
+    }
+
+    .q-category-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .q-text {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text-main);
+      margin-bottom: 22px;
+    }
+
+    .code-term {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      color: var(--code-color);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .code-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #38bdf8;
+      overflow-x: auto;
+      text-align: left;
+    }
+    [data-theme="light"] .code-box {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #0369a1;
+    }
+
+    /* Hint box */
+    .hint-container {
+      margin-bottom: 22px;
+    }
+
+    .hint-btn {
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      color: var(--hint-text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .hint-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    }
+
+    .hint-body {
+      display: none;
+      margin-top: 10px;
+      padding: 14px 16px;
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--hint-text);
+      line-height: 1.5;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .hint-body.open {
+      display: block;
+    }
+
+    /* Options List */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 15px 18px;
+      border: 2px solid var(--opt-border);
+      background: var(--opt-bg);
+      border-radius: 14px;
+      color: var(--text-main);
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+      position: relative;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--opt-hover-border);
+      background: var(--opt-hover-bg);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-key-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--opt-border);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      color: var(--text-muted);
+    }
+
+    .opt-content {
+      flex: 1;
+      padding-top: 4px;
+      line-height: 1.5;
+    }
+
+    .opt-status-icon {
+      font-size: 18px;
+      margin-left: 8px;
+      display: none;
+      flex-shrink: 0;
+      padding-top: 4px;
+    }
+
+    /* Option States */
+    .option-btn.selected-correct {
+      border-color: var(--correct-border) !important;
+      background: var(--correct-bg) !important;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+    }
+    .option-btn.selected-correct .opt-key-circle {
+      background: var(--correct-badge-bg);
+      color: var(--correct-badge-text);
+    }
+    .option-btn.selected-correct .opt-status-icon {
+      display: inline-block;
+      color: var(--correct-text);
+    }
+
+    .option-btn.selected-incorrect {
+      border-color: var(--incorrect-border) !important;
+      background: var(--incorrect-bg) !important;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+    }
+    .option-btn.selected-incorrect .opt-key-circle {
+      background: var(--incorrect-badge-bg);
+      color: var(--incorrect-badge-text);
+    }
+    .option-btn.selected-incorrect .opt-status-icon {
+      display: inline-block;
+      color: var(--incorrect-text);
+    }
+
+    .option-btn.revealed-correct {
+      border-color: var(--correct-border) !important;
+      background: var(--correct-bg) !important;
+      border-style: dashed;
+    }
+    .option-btn.revealed-correct .opt-key-circle {
+      background: var(--correct-badge-bg);
+      color: var(--correct-badge-text);
+    }
+    .option-btn.revealed-correct .opt-status-icon {
+      display: inline-block;
+      color: var(--correct-text);
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.45;
+    }
+
+    /* Feedback Card */
+    .feedback-card {
+      display: none;
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      animation: slideDown 0.3s ease-out forwards;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .feedback-card.correct {
+      background: var(--correct-bg);
+      border-left: 4px solid var(--correct-border);
+      border-top: 1px solid rgba(16, 185, 129, 0.2);
+      border-right: 1px solid rgba(16, 185, 129, 0.2);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .feedback-card.incorrect {
+      background: var(--incorrect-bg);
+      border-left: 4px solid var(--incorrect-border);
+      border-top: 1px solid rgba(239, 68, 68, 0.2);
+      border-right: 1px solid rgba(239, 68, 68, 0.2);
+      border-bottom: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .feedback-header {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .feedback-card.correct .feedback-header { color: var(--correct-text); }
+    .feedback-card.incorrect .feedback-header { color: var(--incorrect-text); }
+
+    .feedback-body {
+      color: var(--text-main);
+      font-size: 14px;
+    }
+    [data-theme="light"] .feedback-body {
+      color: #334155;
+    }
+
+    /* Action bar */
+    .action-bar {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .next-btn {
+      background: var(--brand-gradient);
+      color: #ffffff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+      justify-content: center;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.55);
+    }
+
+    /* Results Card */
+    .results-card {
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    .results-trophy {
+      font-size: 56px;
+      margin-bottom: 12px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .results-title {
+      font-size: 30px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: var(--brand-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .score-circle-wrapper {
+      margin: 24px auto;
+      width: 160px;
+      height: 160px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-percent-val {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .results-message {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto 30px;
+      line-height: 1.6;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .stat-box {
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .stat-num.good { color: #10b981; }
+    .stat-num.bad { color: #ef4444; }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .results-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .btn-secondary {
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      color: var(--text-main);
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--opt-hover-bg);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Review View */
+    .review-container {
+      display: none;
+      margin-top: 30px;
+      text-align: left;
+    }
+
+    .review-header {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .review-item {
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .review-item-header {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .review-item-title {
+      font-weight: 600;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .review-item-body {
+      display: none;
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--card-border);
+    }
+    .review-item-body.open {
+      display: block;
+      padding-top: 14px;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="quiz-container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="keyboard-badge">
+      <span>⌨️ Raccourcis : [A-D] ou [1-4] · [Entrée] · [I]</span>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Basculer le thème">
+      <span id="theme-icon">☀️</span>
+      <span id="theme-text">Mode clair</span>
+    </button>
+  </div>
+
+  <!-- Header Hero -->
+  <div class="header-hero">
+    <div class="course-badge">
+      <span class="badge-dot"></span>
+      Programmation Orientée Objet · EAFC Colfontaine
+    </div>
+    <h1 class="quiz-title">Séance 21 — Tests Unitaires & Vitest</h1>
+    <p class="quiz-subtitle">Pyramide des Tests · Vitest · Assertions · Mocks & Espions (vi.fn) · Pattern AAA · TestBed Angular</p>
+    <div class="tags-row">
+      <span class="tag-pill">TypeScript</span>
+      <span class="tag-pill">POO</span>
+      <span class="tag-pill">Vitest</span>
+      <span class="tag-pill">Tests Unitaires</span>
+      <span class="tag-pill">22 questions</span>
+    </div>
+
+    <!-- Progress section -->
+    <div class="progress-section" id="progress-container">
+      <div class="progress-header">
+        <span class="progress-q-label" id="progress-q-label">Question 1 sur 23</span>
+        <span class="progress-score-pill" id="progress-score-pill">Score : 0/0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Question Card -->
+  <div class="card" id="question-card">
+    <div class="q-meta-bar">
+      <span class="q-index-badge" id="q-index-badge">Question 01</span>
+      <span class="q-category-tag" id="q-category-tag">Gestion des Erreurs</span>
+      <span style="font-size: 12px; color: var(--text-dim);" id="q-counter">1 / 23</span>
+    </div>
+
+    <div class="q-text" id="q-text"></div>
+
+    <div class="hint-container">
+      <button class="hint-btn" id="hint-toggle-btn" type="button">
+        <span>💡</span>
+        <span id="hint-btn-label">Afficher un indice</span>
+      </button>
+      <div class="hint-body" id="hint-body"></div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+
+    <!-- Feedback card -->
+    <div class="feedback-card" id="feedback-card">
+      <div class="feedback-header" id="feedback-header"></div>
+      <div class="feedback-body" id="feedback-body"></div>
+    </div>
+
+    <div class="action-bar">
+      <button class="next-btn" id="next-btn" style="display: none;">
+        <span id="next-btn-text">Question suivante</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Results Screen -->
+  <div class="card results-card" id="results-card" style="display: none;">
+    <div class="results-trophy" id="results-icon">🏆</div>
+    <h2 class="results-title" id="results-title">Quiz terminé !</h2>
+    
+    <div class="score-circle-wrapper">
+      <svg viewBox="0 0 36 36" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+        <path stroke="rgba(255,255,255,0.08)" stroke-width="3" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+        <path id="circle-score-stroke" stroke="url(#scoreGrad)" stroke-dasharray="0, 100" stroke-linecap="round" stroke-width="3" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+        <defs>
+          <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3b82f6" />
+            <stop offset="50%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#8b5cf6" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="score-percent-val" id="score-percent-text">0%</div>
+    </div>
+
+    <p class="results-message" id="results-message"></p>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num good" id="stat-correct">0</div>
+        <div class="stat-label">Bonnes réponses</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num bad" id="stat-incorrect">0</div>
+        <div class="stat-label">Erreurs</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-total">23</div>
+        <div class="stat-label">Questions</div>
+      </div>
+    </div>
+
+    <div class="results-actions">
+      <button class="next-btn" id="restart-btn" type="button">
+        <span>🔄 Recommencer le quiz</span>
+      </button>
+      <button class="btn-secondary" id="toggle-review-btn" type="button">
+        <span>📋 Voir le corrigé complet</span>
+      </button>
+    </div>
+
+    <div class="review-container" id="review-container">
+      <div class="review-header">Détail des questions et explications</div>
+      <div id="review-list"></div>
+    </div>
+  </div>
+</div>
+<script>
+const quizData = 
+[
+  {
+    "number": 1,
+    "question": "Selon la pyramide des tests popularisée dans le génie logiciel, pour quelle raison majeure les tests unitaires doivent-ils constituer environ 70% de l'ensemble de votre suite de tests ?",
+    "hint": "Considérez les critères de vitesse d'exécution et le niveau d'isolation requis à la base de la pyramide.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Ils s'exécutent très rapidement en mémoire (&lt; 5 ms) et apportent une précision chirurgicale sans dépendre du réseau ou du disque.",
+        "isCorrect": true,
+        "rationale": "Les tests unitaires s'exécutent entièrement en RAM sans instancier de composants lourds, fournissant une rétroaction quasi instantanée sur la logique métier."
+      },
+      {
+        "label": "B",
+        "text": "Ils sont automatiquement générés par le navigateur sans que le développeur n'ait besoin d'écrire de spécifications.",
+        "isCorrect": false,
+        "rationale": "Les tests unitaires sont des fichiers de spécification TypeScript rédigés explicitement par le développeur dans des fichiers `.spec.ts`."
+      },
+      {
+        "label": "C",
+        "text": "Ils permettent d'effectuer une vérification visuelle complète de l'interface utilisateur graphique dans le navigateur Chrome.",
+        "isCorrect": false,
+        "rationale": "La vérification visuelle de l'UI dans un vrai navigateur est le rôle des tests End-to-End (E2E), qui sont très lents et plus fragiles."
+      },
+      {
+        "label": "D",
+        "text": "Ils garantissent la communication réelle entre le service Angular, le serveur Web et la base de données Dexie.js.",
+        "isCorrect": false,
+        "rationale": "La vérification de la collaboration réelle entre plusieurs briques système relève des tests d'intégration, situés au niveau intermédiaire de la pyramide."
+      }
+    ],
+    "category": "Pyramide des Tests"
+  },
+  {
+    "number": 2,
+    "question": "Selon la loi économique de Barry Boehm sur le génie logiciel, pourquoi un bug découvert en production coûte-t-il jusqu'à 100 fois plus cher à réparer qu'un bug intercepté dès l'écriture du code ?",
+    "hint": "Pensez aux conséquences opérationnelles et humaines d'un dysfonctionnement touchant de véritables clients.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Les compilateurs TypeScript refusent de compiler du code corrigé après le déploiement en production.",
+        "isCorrect": false,
+        "rationale": "Le compilateur TypeScript fonctionne de manière déterministe quel que soit le moment où le code est modifié."
+      },
+      {
+        "label": "B",
+        "text": "Un bug en production oblige le développeur à réécrire la totalité de l'application depuis le premier composant.",
+        "isCorrect": false,
+        "rationale": "La correction d'un bug en production n'implique pas la réécriture complète de l'application, mais l'urgence et l'impact opérationnel génèrent un surcoût massif."
+      },
+      {
+        "label": "C",
+        "text": "Les frameworks comme Vitest facturent des pénalités financières lorsque des erreurs sont soumises en production.",
+        "isCorrect": false,
+        "rationale": "Vitest est un outil de test exécuté en local et en CI ; il n'applique aucune facturation ni pénalité au moment du déploiement."
+      },
+      {
+        "label": "D",
+        "text": "Le bug en production impacte directement les utilisateurs réels, nécessitant des procédures de crise, de la communication et des corrections en urgence.",
+        "isCorrect": true,
+        "rationale": "Plus un défaut est découvert tard, plus la chaîne d'impact s'élargit : interruption de service, corruption de données et mobilisation de multiples équipes."
+      }
+    ],
+    "category": "Coût des Bugs en Production"
+  },
+  {
+    "number": 3,
+    "question": "Considérez le service suivant : `export class ServiceCalcul { private storage = new DexieFactureStorage(); }`. Quel problème majeur de conception ce code pose-t-il concernant la testabilité ?",
+    "hint": "Rappelez-vous du premier péché capital du code intestable lié à l'utilisation du mot-clé `new`.",
+    "options": [
+      {
+        "label": "A",
+        "text": "L'instanciation directe avec `new` crée un couplage fort avec Dexie.js, empêchant de substituer le stockage par un mock en mémoire.",
+        "isCorrect": true,
+        "rationale": "L'utilisation de `new` à l'intérieur de la classe lie irrévocablement le service à la base de données réelle, interdisant toute isolation lors du test."
+      },
+      {
+        "label": "B",
+        "text": "Les classes qui possèdent des attributs de type `private` ne peuvent pas être lues par le compilateur TypeScript lors d'un test.",
+        "isCorrect": false,
+        "rationale": "La portée `private` est une sécurité de compilation TypeScript et n'empêche absolument pas de tester les méthodes publiques d'une classe."
+      },
+      {
+        "label": "C",
+        "text": "Vitest interdit l'utilisation du mot-clé `class` dans tous les fichiers importés par les spécifications `.spec.ts`.",
+        "isCorrect": false,
+        "rationale": "La programmation orientée objet et l'utilisation de classes TypeScript constituent le cœur des éléments testés avec Vitest."
+      },
+      {
+        "label": "D",
+        "text": "Dexie.js ne supporte pas d'être utilisé dans une application développée avec le framework Angular.",
+        "isCorrect": false,
+        "rationale": "Dexie.js s'intègre parfaitement avec Angular (comme vu au Bloc D), mais doit être injecté via une interface pour rester testable."
+      }
+    ],
+    "category": "Testabilité & Couplage"
+  },
+  {
+    "number": 4,
+    "question": "Quel rôle fondamental jouent les `interfaces` TypeScript (comme `ILivreRepository`) dans l'architecture d'un code hautement testable ?",
+    "hint": "Pensez au principe d'Inversion de Dépendance (DIP) de la Séance 11 et à la notion de contrat.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Elles transforment automatiquement toutes les méthodes synchrones d'un service en observables réactifs.",
+        "isCorrect": false,
+        "rationale": "Les interfaces décrivent la structure et la signature des méthodes, sans modifier leur nature synchrone ou asynchrone."
+      },
+      {
+        "label": "B",
+        "text": "Elles compilent le code TypeScript directement en instructions assembleur pour accélérer l'exécution des tests.",
+        "isCorrect": false,
+        "rationale": "Les interfaces sont complètement éliminées lors de la compilation en JavaScript et servent d'abstractions de typage."
+      },
+      {
+        "label": "C",
+        "text": "Elles réinitialisent automatiquement l'état du navigateur entre chaque exécution de test unitaire.",
+        "isCorrect": false,
+        "rationale": "La réinitialisation de l'état du test est assurée par des structures telles que `beforeEach`, pas par les interfaces de types."
+      },
+      {
+        "label": "D",
+        "text": "Elles définissent un contrat abstrait permettant d'interchanger l'implémentation de production par une doublure de test sans modifier le service sous test.",
+        "isCorrect": true,
+        "rationale": "En se basant sur une interface plutôt qu'une classe concrète, le service ne dépend que du contrat, permettant l'injection fluide d'un mock en RAM."
+      }
+    ],
+    "category": "Interfaces & Inversion de Dépendance"
+  },
+  {
+    "number": 5,
+    "question": "Dans un fichier de test Vitest (`.spec.ts`), quelle est la fonction clé de la structure `beforeEach(() =&gt; { ... })` ?",
+    "hint": "Réfléchissez à la manière d'éviter l'anti-pattern des états partagés (Shared State) entre plusieurs cas de test.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Attraper les exceptions non gérées pour éviter que la console ne devienne rouge en cas d'erreur.",
+        "isCorrect": false,
+        "rationale": "`beforeEach` prépare le décor du test ; il n'a pas pour rôle de masquer ou d'intercepter les échecs de test."
+      },
+      {
+        "label": "B",
+        "text": "Regrouper tous les blocs `describe` d'une même suite dans un seul fichier exécutable.",
+        "isCorrect": false,
+        "rationale": "`describe` sert à regrouper les tests, tandis que `beforeEach` est un hook d'initialisation exécuté périodiquement."
+      },
+      {
+        "label": "C",
+        "text": "Exécuter un bloc de code avant chaque test individuel (`it`) pour instancier un objet neuf et garantir l'indépendance des scénarios.",
+        "isCorrect": true,
+        "rationale": "`beforeEach` réinitialise le contexte avant chaque cas de test, évitant ainsi que les modifications d'un test ne polluent le suivant."
+      },
+      {
+        "label": "D",
+        "text": "Vérifier que le serveur de production est en ligne avant de lancer l'exécution des requêtes HTTP.",
+        "isCorrect": false,
+        "rationale": "Les tests unitaires s'exécutent en isolation sans contacter de serveur distant ou d'environnement de production."
+      }
+    ],
+    "category": "Structure d'un Test Vitest"
+  },
+  {
+    "number": 6,
+    "question": "Quelle action doit être réalisée exclusivement durant la phase <strong>ACT</strong> du pattern Arrange-Act-Assert (AAA) ?",
+    "hint": "Le pattern AAA découpe le test en trois étapes distinctes : la préparation, l'exécution unique et la vérification.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Nettoyer les fichiers de logs générés par le serveur Node.js sur le système de fichiers.",
+        "isCorrect": false,
+        "rationale": "La phase Act se concentre sur l'appel métier de l'objet testé, sans traiter de nettoyage d'infrastructure."
+      },
+      {
+        "label": "B",
+        "text": "Instancier le service, configurer les valeurs de retour des mocks et préparer les variables d'entrée.",
+        "isCorrect": false,
+        "rationale": "La mise en place du décor, l'instanciation des objets et la préparation des données constituent la phase ARRANGE."
+      },
+      {
+        "label": "C",
+        "text": "Comparer la valeur retournée avec le résultat attendu à l'aide de fonctions `expect()`.",
+        "isCorrect": false,
+        "rationale": "Le contrôle du résultat et la vérification des invariants constituent la phase ASSERT."
+      },
+      {
+        "label": "D",
+        "text": "Exécuter la méthode cible unique dont on souhaite tester le comportement.",
+        "isCorrect": true,
+        "rationale": "La phase Act correspond au déclenchement de l'action ou méthode précise que l'on veut éprouver dans ce test."
+      }
+    ],
+    "category": "Pattern AAA"
+  },
+  {
+    "number": 7,
+    "question": "Examinez les deux instances suivantes : `const l1 = new Livre('1', '978', 'POO');` et `const l2 = new Livre('1', '978', 'POO');`. Quelle assertion Vitest devez-vous utiliser pour vérifier qu'elles possèdent la même structure et les mêmes valeurs ?",
+    "hint": "Faites la différence entre l'identité de référence en mémoire et l'égalité profonde de structure d'un objet.",
+    "options": [
+      {
+        "label": "A",
+        "text": "`expect(l1).toBe(l2);`",
+        "isCorrect": false,
+        "rationale": "`toBe()` vérifie l'identité de référence mémoire (`===`) ; deux objets distincts créés par `new` échoueront donc avec `toBe()`."
+      },
+      {
+        "label": "B",
+        "text": "`expect(l1).toBeSameReference(l2);`",
+        "isCorrect": false,
+        "rationale": "Cette méthode n'existe pas dans l'API de Vitest ; l'identité de référence se teste avec `toBe()`."
+      },
+      {
+        "label": "C",
+        "text": "`expect(l1).toEqual(l2);`",
+        "isCorrect": true,
+        "rationale": "`toEqual()` effectue une comparaison structurelle profonde de tous les champs de l'objet, indépendamment de leur référence en mémoire."
+      },
+      {
+        "label": "D",
+        "text": "`expect(l1 == l2).toBe(true);`",
+        "isCorrect": false,
+        "rationale": "En JavaScript/TypeScript, l'opérateur `==` ou `===` sur deux objets distincts vaut `false` ; cette assertion échouerait."
+      }
+    ],
+    "category": "Assertions Vitest (toEqual)"
+  },
+  {
+    "number": 8,
+    "question": "Comment devez-vous formuler une assertion Vitest pour tester qu'une méthode synchrone `compte.retirer(500)` lève bien une exception `SoldeInsuffisantError` ?",
+    "hint": "Pour capturer une erreur sans interrompre prématurément le script de test, l'expression doit être différée dans une fonction anonyme.",
+    "options": [
+      {
+        "label": "A",
+        "text": "`expect(retirer(500)).toReturn(SoldeInsuffisantError);`",
+        "isCorrect": false,
+        "rationale": "Une exception n'est pas une valeur de retour classique ; `toReturn` ne permet pas de capturer une erreur levée avec `throw`."
+      },
+      {
+        "label": "B",
+        "text": "`toThrow(compte.retirer(500), SoldeInsuffisantError);`",
+        "isCorrect": false,
+        "rationale": "La syntaxe usuelle de Vitest repose sur l'enchaînement `expect(...).toThrow(...)`."
+      },
+      {
+        "label": "C",
+        "text": "`expect(compte.retirer(500)).toThrow(SoldeInsuffisantError);`",
+        "isCorrect": false,
+        "rationale": "Sans fonction fléchée, `compte.retirer(500)` est évalué immédiatement et fait planter le test avant que `expect` ne puisse l'attraper."
+      },
+      {
+        "label": "D",
+        "text": "`expect(() =&gt; compte.retirer(500)).toThrow(SoldeInsuffisantError);`",
+        "isCorrect": true,
+        "rationale": "Envelopper l'appel dans une fonction fléchée permet à Vitest d'intercepter l'exception au moment où il l'exécute."
+      }
+    ],
+    "category": "Assertions Vitest (toThrow)"
+  },
+  {
+    "number": 9,
+    "question": "Lorsque la méthode testée est asynchrone et retourne une `Promise` qui doit échouer (par exemple lors de la détection d'un doublon), quelle est la syntaxe appropriée dans Vitest ?",
+    "hint": "N'oubliez pas d'attendre (`await`) la résolution du rejet (`rejects`) de la promesse.",
+    "options": [
+      {
+        "label": "A",
+        "text": "`await expect(service.ajouterLivre(doublon)).rejects.toThrow(/existe déjà/);`",
+        "isCorrect": true,
+        "rationale": "Le mot-clé `await` combiné à la propriété `.rejects` attend le rejet de la promesse avant de vérifier le motif de l'exception."
+      },
+      {
+        "label": "B",
+        "text": "`try { await service.ajouterLivre(doublon); } catch { expect(true).toBe(true); }`",
+        "isCorrect": false,
+        "rationale": "Il s'agit d'un anti-pattern : si la promesse ne rejette pas, le bloc `catch` n'est jamais exécuté et le test reste faussement vert."
+      },
+      {
+        "label": "C",
+        "text": "`expect(service.ajouterLivre(doublon)).toBeRejected();`",
+        "isCorrect": false,
+        "rationale": "Vitest utilise la propriété standard `.rejects` devant l'assertion (ex: `.rejects.toThrow()`) et non `toBeRejected()`."
+      },
+      {
+        "label": "D",
+        "text": "`expect(async () =&gt; service.ajouterLivre(doublon)).toThrow(/existe déjà/);`",
+        "isCorrect": false,
+        "rationale": "Une fonction asynchrone retourne une promesse au lieu de lever une erreur synchrone directe ; `toThrow` ordinaire ne fonctionnera pas sans `.rejects`."
+      }
+    ],
+    "category": "Assertions Vitest (rejects)"
+  },
+  {
+    "number": 10,
+    "question": "Dans le contexte des doublures de tests, quel est le double rôle rempli par une fonction créée avec `vi.fn()` dans Vitest ?",
+    "hint": "Considérez les deux facettes : fournir une fausse donnée en sortie et surveiller ce qui entre en entrée.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Elle démarre un serveur Web HTTP virtuel et connecte le service à une vraie base de données SQLite.",
+        "isCorrect": false,
+        "rationale": "Les mocks `vi.fn()` vivent exclusivement en mémoire vive et ne démarrent ni serveur ni base de données."
+      },
+      {
+        "label": "B",
+        "text": "Elle remplace automatiquement toutes les méthodes `private` de l'application par des méthodes `public`.",
+        "isCorrect": false,
+        "rationale": "`vi.fn()` ne modifie pas les modificateurs d'accès de votre code source ; elle instancie une fonction espionne indépendante."
+      },
+      {
+        "label": "C",
+        "text": "Elle compile le code TypeScript en JavaScript et génère automatiquement le rapport d'accessibilité Web.",
+        "isCorrect": false,
+        "rationale": "`vi.fn()` est un utilitaire de création de fonctions factices et d'espionnage, indépendamment de la compilation."
+      },
+      {
+        "label": "D",
+        "text": "Elle sert de doublure (renvoie des réponses préprogrammées) et d'espionne (enregistre les appels, arguments et fréquences).",
+        "isCorrect": true,
+        "rationale": "`vi.fn()` permet à la fois de définir la valeur de retour (mock) et d'inspecter a posteriori la façon dont la fonction a été sollicitée (spy)."
+      }
+    ],
+    "category": "Doublures de Tests (vi.fn)"
+  },
+  {
+    "number": 11,
+    "question": "Comment pouvez-vous programmer un mock `vi.fn()` pour qu'il simule une panne réseau ou un dysfonctionnement de base de données lors d'un appel asynchrone ?",
+    "hint": "Recherchez la méthode permettant d'émettre une promesse rejetée depuis la doublure.",
+    "options": [
+      {
+        "label": "A",
+        "text": "`mockRepo.getAll.mockRejectedValue(new Error('Base inaccessible'));`",
+        "isCorrect": true,
+        "rationale": "`mockRejectedValue` indique au mock de renvoyer une promesse rejetée avec l'erreur spécifiée lors de son invocation."
+      },
+      {
+        "label": "B",
+        "text": "`mockRepo.getAll.throwNetworkException('Base inaccessible');`",
+        "isCorrect": false,
+        "rationale": "Cette méthode n'existe pas sur les mocks Vitest ; la gestion des rejets asynchrones se fait via `mockRejectedValue`."
+      },
+      {
+        "label": "C",
+        "text": "`mockRepo.getAll.mockReturnValue(new Error('Base inaccessible'));`",
+        "isCorrect": false,
+        "rationale": "`mockReturnValue` retourne une valeur résolue directe (une instance d'Error), et non une promesse rejetée."
+      },
+      {
+        "label": "D",
+        "text": "`mockRepo.getAll.mockSetState('offline');`",
+        "isCorrect": false,
+        "rationale": "Les mocks Vitest ne gèrent pas d'état réseau global, mais simulent des retours de fonctions spécifiques."
+      }
+    ],
+    "category": "Programmation des Mocks"
+  },
+  {
+    "number": 12,
+    "question": "Lorsqu'une règle métier empêche l'enregistrement d'un doublon, quelle assertion permet de prouver qu'aucune modification indésirable n'a été envoyée au système de stockage ?",
+    "hint": "La preuve de sécurité s'assure que la dépendance de persistance n'a jamais été sollicitée.",
+    "options": [
+      {
+        "label": "A",
+        "text": "`expect(mockRepo.save).not.toHaveBeenCalled();`",
+        "isCorrect": true,
+        "rationale": "Cette assertion atteste que la méthode `save` de la doublure n'a été appelée aucune fois, garantissant l'absence de fuite de données."
+      },
+      {
+        "label": "B",
+        "text": "`expect(mockRepo.save).toThrow();`",
+        "isCorrect": false,
+        "rationale": "`toThrow` s'applique à l'exécution d'une fonction sous test qui lève une exception, pas à la vérification d'un mock."
+      },
+      {
+        "label": "C",
+        "text": "`expect(mockRepo.save).toBeNull();`",
+        "isCorrect": false,
+        "rationale": "`toBeNull()` vérifie que la variable `save` vaut `null`, alors qu'ici `save` est une fonction mock active."
+      },
+      {
+        "label": "D",
+        "text": "`expect(mockRepo.save.mock.calls).toBe(true);`",
+        "isCorrect": false,
+        "rationale": "`mock.calls` est un tableau contenant la liste des appels ; sa valeur n'est pas un booléen `true`."
+      }
+    ],
+    "category": "Vérification des Effets de Bord"
+  },
+  {
+    "number": 13,
+    "question": "Dans une suite de tests Angular sous Vitest, quelle configuration permet au `TestBed` de remplacer la dépendance de production par votre doublure ?",
+    "hint": "Rappelez-vous de la syntaxe du provider d'injection de dépendances vue à la Séance 14.",
+    "options": [
+      {
+        "label": "A",
+        "text": "`TestBed.overrideClass(BiblioService, { set: mockRepo });`",
+        "isCorrect": false,
+        "rationale": "La substitution de dépendance idiomatique dans Angular s'effectue via le tableau des `providers` du `TestBed`."
+      },
+      {
+        "label": "B",
+        "text": "`TestBed.configureTestingModule({ imports: [ mockRepo ] });`",
+        "isCorrect": false,
+        "rationale": "Le tableau `imports` sert à importer des modules ou des composants Angular autonome (Standalone), pas des objets de mocks."
+      },
+      {
+        "label": "C",
+        "text": "`TestBed.configureTestingModule({ providers: [ BiblioService, { provide: LIVRE_REPOSITORY, useValue: mockRepo } ] });`",
+        "isCorrect": true,
+        "rationale": "La clé `{ provide: TOKEN, useValue: mock }` donne l'ordre à l'injecteur d'Angular de fournir la doublure `mockRepo` lorsque le token est demandé."
+      },
+      {
+        "label": "D",
+        "text": "`TestBed.inject(mockRepo);`",
+        "isCorrect": false,
+        "rationale": "`TestBed.inject()` sert à récupérer une instance depuis l'injecteur après sa configuration, et non à configurer un remplacement."
+      }
+    ],
+    "category": "TestBed & Injection Angular"
+  },
+  {
+    "number": 14,
+    "question": "En quoi consiste l'anti-pattern dit du « Test fourre-tout » et pourquoi pose-t-il un problème de qualité ?",
+    "hint": "Pensez au principe : 1 bloc `it()` = 1 seul comportement métier testé.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Il exécute les tests unitaires uniquement lorsque le développeur utilise la combinaison de touches &lt;kbd&gt;Ctrl+S&lt;/kbd&gt;.",
+        "isCorrect": false,
+        "rationale": "L'exécution automatique lors de la sauvegarde est une fonctionnalité bénéfique du mode watch de Vitest."
+      },
+      {
+        "label": "B",
+        "text": "Il enchaîne plusieurs actions et vérifications métiers dans un seul bloc `it()`, rendant le diagnostic très difficile en cas d'échec.",
+        "isCorrect": true,
+        "rationale": "Si un test contient 10 actions métiers différentes, lorsqu'il échoue, il est complexe d'identifier rapidement quelle étape précise a cassé."
+      },
+      {
+        "label": "C",
+        "text": "Il remplace le code TypeScript par du code JavaScript ES5 ancien.",
+        "isCorrect": false,
+        "rationale": "Le terme 'test fourre-tout' décrit la mauvaise pratique d'accumuler de multiples scénarios non isolés dans un seul test."
+      },
+      {
+        "label": "D",
+        "text": "Il utilise trop de fichiers de configuration `.json` dans le dossier racine du projet.",
+        "isCorrect": false,
+        "rationale": "Cet anti-pattern concerne la structure interne des blocs `it()` et non la présence de fichiers de configuration."
+      }
+    ],
+    "category": "Anti-Patterns de Test"
+  },
+  {
+    "number": 15,
+    "question": "Pourquoi le code suivant est-il considéré comme un anti-pattern de test de gestion d'erreur ?\n```typescript\nit('teste l erreur', () =&gt; {\n  try {\n    service.calculer(-1);\n    expect(true).toBe(true);\n  } catch (e) {}\n});\n```",
+    "hint": "Réfléchissez à ce qui se passe si le code sous test contient un bug et ne lance jamais l'exception attendue.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Le bloc `try/catch` est une structure réservée à l'environnement C++ et interdite en TypeScript.",
+        "isCorrect": false,
+        "rationale": "`try/catch` est une structure standard du langage JavaScript/TypeScript, mais mal utilisée dans ce contexte de test."
+      },
+      {
+        "label": "B",
+        "text": "L'instruction `expect(true).toBe(true)` provoque le plantage systématique de Vitest.",
+        "isCorrect": false,
+        "rationale": "L'assertion `expect(true).toBe(true)` est syntaxiquement valide et réussit toujours, ce qui masque l'absence d'erreur."
+      },
+      {
+        "label": "C",
+        "text": "Si la méthode `calculer(-1)` ne lève AUCUNE exception, le test passe quand même au vert sans avoir rien vérifié.",
+        "isCorrect": true,
+        "rationale": "Sans exception levée, la ligne `expect(true).toBe(true)` s'exécute normalement et le bloc `catch` est ignoré, rendant le test silencieusement inefficace."
+      },
+      {
+        "label": "D",
+        "text": "Le mot-clé `catch` efface automatiquement les logs de la console du terminal.",
+        "isCorrect": false,
+        "rationale": "Le problème majeur réside dans le fait que l'absence de levée d'erreur ne fait pas échouer le test."
+      }
+    ],
+    "category": "Anti-Patterns de Test"
+  },
+  {
+    "number": 16,
+    "question": "Selon la convention de nommage standardisée présentée dans le cours, où doit se placer le fichier de test unitaire associé à `calculateur.service.ts` ?",
+    "hint": "Pensez au suffixe conventionnel qui indique qu'il s'agit d'un fichier de spécification Vitest et à sa colocalisation.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Dans le dossier des assets statiques de l'application sous le nom `calculateur.spec.json`.",
+        "isCorrect": false,
+        "rationale": "Les spécifications de test sont écrites en code exécutable TypeScript (`.spec.ts`), pas dans des fichiers de données JSON."
+      },
+      {
+        "label": "B",
+        "text": "Dans un dossier distant `/root/tests/` sous le nom `calculateur.service.test.js`.",
+        "isCorrect": false,
+        "rationale": "Isoler les tests dans un répertoire distant complique les imports relatifs et ne suit pas la convention d'Angular."
+      },
+      {
+        "label": "C",
+        "text": "Dans le fichier unique `app.module.ts` de l'application.",
+        "isCorrect": false,
+        "rationale": "Les fichiers de spécification sont des fichiers distincts et ne sont jamais intégrés dans les modules ou configurations de l'UI."
+      },
+      {
+        "label": "D",
+        "text": "Dans le même dossier que le service, sous le nom `calculateur.service.spec.ts`.",
+        "isCorrect": true,
+        "rationale": "La convention Angular/Vitest place les spécifications unitaires à côté du fichier source avec l'extension `.spec.ts`."
+      }
+    ],
+    "category": "Conventions de Nommage"
+  },
+  {
+    "number": 17,
+    "question": "Quelle assertion Vitest vous permet de vérifier le nombre d'exécutions exactes d'une fonction espionne `vi.fn()` ?",
+    "hint": "Cherchez l'assertion dont le nom exprime clairement le contrôle de fréquence d'appels.",
+    "options": [
+      {
+        "label": "A",
+        "text": "`expect(mockRepo.save).toBeCalledQuantity(1);`",
+        "isCorrect": false,
+        "rationale": "Cette méthode n'existe pas dans l'API de Vitest ; le nom exact est `toHaveBeenCalledTimes`."
+      },
+      {
+        "label": "B",
+        "text": "`expect(mockRepo.save.mock.calls).toBe(1);`",
+        "isCorrect": false,
+        "rationale": "`mock.calls` est un tableau de tableaux ; il faut tester `mock.calls.length` ou utiliser directement `toHaveBeenCalledTimes(1)`."
+      },
+      {
+        "label": "C",
+        "text": "`expect(mockRepo.save.length).toBe(1);`",
+        "isCorrect": false,
+        "rationale": "En JavaScript, la propriété `length` d'une fonction indique le nombre de paramètres déclarés dans sa signature, pas son nombre d'appels."
+      },
+      {
+        "label": "D",
+        "text": "`expect(mockRepo.save).toHaveBeenCalledTimes(1);`",
+        "isCorrect": true,
+        "rationale": "`toHaveBeenCalledTimes(n)` contrôle avec exactitude le nombre de sollicitations reçues par la doublure."
+      }
+    ],
+    "category": "Espions & Comptage d'Appels"
+  },
+  {
+    "number": 18,
+    "question": "Quel principe de conception orientée objet SOLID est le principal catalyseur qui permet de substituer une vraie base de données par un mock sans altérer le code du service sous test ?",
+    "hint": "Il s'agit du 'D' de l'acronyme SOLID, étudié lors de la Séance 11.",
+    "options": [
+      {
+        "label": "A",
+        "text": "L'encapsulation par la suppression de toutes les méthodes publiques.",
+        "isCorrect": false,
+        "rationale": "Sans méthodes publiques exposées, un service ne pourrait être ni utilisé par l'application ni testé par les spécifications."
+      },
+      {
+        "label": "B",
+        "text": "Le principe d'Inversion de Dépendance (DIP - Dependency Inversion Principle).",
+        "isCorrect": true,
+        "rationale": "Le DIP stipule que les modules de haut niveau doivent dépendre d'abstractions (interfaces) et non de détails d'implémentation."
+      },
+      {
+        "label": "C",
+        "text": "Le principe de Responsabilité Unique (SRP) uniquement.",
+        "isCorrect": false,
+        "rationale": "Bien que le SRP soit essentiel pour découper les classes, c'est le DIP qui permet d'interchanger les dépendances à l'exécution."
+      },
+      {
+        "label": "D",
+        "text": "L'héritage multiple entre classes concrètes.",
+        "isCorrect": false,
+        "rationale": "TypeScript et JavaScript ne supportent pas l'héritage multiple de classes ; de plus, c'est l'injection d'interfaces qui permet la substitution."
+      }
+    ],
+    "category": "SOLID & Testabilité"
+  },
+  {
+    "number": 19,
+    "question": "Quel est l'avantage principal de l'exécuteur de tests Vitest dans Angular 22 par rapport aux anciens moteurs basés sur Karma et un navigateur réel ?",
+    "hint": "Considérez le gain de temps obtenu en éliminant l'ouverture d'une fenêtre de navigateur.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Vitest ne nécessite pas l'utilisation d'assertions comme `expect()`.",
+        "isCorrect": false,
+        "rationale": "Vitest s'appuie sur le bloc `expect()` pour valider le résultat et les invariants de chaque test."
+      },
+      {
+        "label": "B",
+        "text": "Vitest s'exécute directement en mémoire (Node.js/esbuild) en quelques millisecondes sans avoir à lancer de navigateur lourd.",
+        "isCorrect": true,
+        "rationale": "L'absence d'ouverture d'une instance complète de Chrome permet à Vitest d'exécuter des dizaines de tests en une fraction de seconde."
+      },
+      {
+        "label": "C",
+        "text": "Vitest corrige automatiquement les fautes de frappe dans le code TypeScript de l'étudiant.",
+        "isCorrect": false,
+        "rationale": "Vitest est un exécuteur de tests qui rapporte les erreurs, mais il ne réécrit pas le code source du développeur."
+      },
+      {
+        "label": "D",
+        "text": "Vitest garantit que le code fonctionnera sur les smartphones iOS sans nécessiter de tests mobiles.",
+        "isCorrect": false,
+        "rationale": "Les tests unitaires valident la logique métier en isolation et ne remplacent pas la validation sur les périphériques cibles."
+      }
+    ],
+    "category": "Vitest & Angular 22"
+  },
+  {
+    "number": 20,
+    "question": "Lorsqu'une régression est introduite dans le code source (par exemple la suppression de la validation anti-doublon) et que Vitest est en mode watch, que s'affiche-t-il dans la console ?",
+    "hint": "Pensez à la démonstration BiblioTest : la précision de la rétroaction lors d'un échec.",
+    "options": [
+      {
+        "label": "A",
+        "text": "Tous les autres tests passent silencieusement au rouge sans afficher de détails.",
+        "isCorrect": false,
+        "rationale": "Grâce à l'isolation, seuls les tests directement impactés par la règle cassée échouent, les autres restant verts."
+      },
+      {
+        "label": "B",
+        "text": "Vitest ferme le terminal et bloque le système d'exploitation jusqu'au redémarrage de la machine.",
+        "isCorrect": false,
+        "rationale": "Vitest reste simplement en attente de modifications de fichiers (watch mode) et affiche le rapport d'erreur dans la console."
+      },
+      {
+        "label": "C",
+        "text": "La console passe au rouge immédiatement en indiquant le nom du fichier, le numéro de ligne exact, le résultat attendu et le résultat reçu.",
+        "isCorrect": true,
+        "rationale": "Le mode watch réexécute la suite en arrière-plan et fournit un rapport d'erreur précis sur l'assertion qui a échoué."
+      },
+      {
+        "label": "D",
+        "text": "L'éditeur de code efface automatiquement la méthode responsable du bug.",
+        "isCorrect": false,
+        "rationale": "Le runner de test rapporte la failure dans le terminal mais n'altère pas automatiquement le contenu des fichiers."
+      }
+    ],
+    "category": "Régressions & Protection du Code"
+  },
+  {
+    "number": 21,
+    "question": "Dans le pattern AAA, quelle est l'erreur fréquente commise lors de la phase <strong>ARRANGE</strong> qui indique qu'une classe est probablement mal conçue ?",
+    "hint": "Réfléchissez au signal d'alarme mentionné dans le cours concernant la taille de la préparation d'un test.",
+    "options": [
+      {
+        "label": "A",
+        "text": "La phase ARRANGE nécessite des dizaines de lignes de préparation et l'instanciation de multiples dépendances complexes.",
+        "isCorrect": true,
+        "rationale": "Une phase de préparation excessivement longue est le symptôme d'une classe qui en fait trop (violation du principe SRP)."
+      },
+      {
+        "label": "B",
+        "text": "La phase ARRANGE est placée juste après l'instruction `expect()`.",
+        "isCorrect": false,
+        "rationale": "L'ordre strict est Arrange en premier, Act en second et Assert en dernier ; inverser l'ordre serait une erreur de structure."
+      },
+      {
+        "label": "C",
+        "text": "La phase ARRANGE ne contient que des déclarations de variables primitives de type `number` ou `string`.",
+        "isCorrect": false,
+        "rationale": "Déclarer des variables primitives de test dans la phase d'arrangement est tout à fait standard et recommandé."
+      },
+      {
+        "label": "D",
+        "text": "La phase ARRANGE est complètement supprimée en utilisant `beforeEach`.",
+        "isCorrect": false,
+        "rationale": "Déplacer la préparation commune dans `beforeEach` est une excellente pratique qui simplifie la lecture du test."
+      }
+    ],
+    "category": "Pattern AAA (Anti-Pattern Arrange)"
+  },
+  {
+    "number": 22,
+    "question": "Au final, quelle est la définition la plus exacte d'un test unitaire en isolation dans le cadre de ce cours de POO ?",
+    "hint": "Combinez les deux notions clés du titre de la séance : automatisation d'une unité métier et isolation par des doublures.",
+    "options": [
+      {
+        "label": "A",
+        "text": "C'est une vérification de la syntaxe du code effectuée par le linter TypeScript pendant la saisie.",
+        "isCorrect": false,
+        "rationale": "Le linter ou le compilateur vérifie les règles de syntaxe et le typage, tandis que le test unitaire prouve le comportement métier à l'exécution."
+      },
+      {
+        "label": "B",
+        "text": "C'est un script SQL qui vérifie l'intégrité des tables dans une base de données MySQL distante.",
+        "isCorrect": false,
+        "rationale": "Les tests unitaires s'exécutent en mémoire sans dépendre d'une base de données relationnelle distante."
+      },
+      {
+        "label": "C",
+        "text": "C'est une procédure manuelle exécutée par un testeur QA en cliquant sur les boutons de l'application.",
+        "isCorrect": false,
+        "rationale": "Le test unitaire s'oppose au test manuel : il est 100% automatisé, déterministe et exécuté par du code."
+      },
+      {
+        "label": "D",
+        "text": "C'est l'épreuve automatisée d'un composant logiciel autonome, dont toutes les dépendances extérieures sont remplacées par des doublures en RAM.",
+        "isCorrect": true,
+        "rationale": "Le test unitaire éprouve une brique métier unique en isolant complètement ses dépendances externes via des mocks."
+      }
+    ],
+    "category": "Définition du Test Unitaire"
+  }
+]
+;
+
+let currentQ = 0;
+let correctCount = 0;
+let answered = false;
+let userAnswers = [];
+
+// Formate les extraits de code inline, guillemets et blocs de code
+function formatCode(text) {
+  if (!text) return '';
+  
+  // 1. Blocs de code multi-lignes ```ts ... ```
+  let formatted = text.replace(/```(?:ts|typescript|js)?\n([\s\S]*?)```/g, '<pre class="code-box"><code>$1</code></pre>');
+  
+  // 2. Code inline entre backticks `...`
+  formatted = formatted.replace(/`([^`]+)`/g, '<span class="code-term">$1</span>');
+  
+  // 3. Mots-clés isolés entre quotes '...', sans capturer les apostrophes françaises
+  formatted = formatted.replace(/(?<![a-zA-ZÀ-ÿ])'([a-zA-Z0-9_\-\.\/@\(\)=]+)'/g, '<span class="code-term">$1</span>');
+  
+  const parts = formatted.split(/(<pre[\s\S]*?<\/pre>)/g);
+  return parts.map(part => {
+    if (part.startsWith('<pre')) return part;
+    return part.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+  }).join('');
+}
+
+// Initialisation
+function init() {
+  setupTheme();
+  setupKeyboard();
+  renderQuestion(0);
+  
+  document.getElementById('next-btn').addEventListener('click', handleNext);
+  document.getElementById('restart-btn').addEventListener('click', handleRestart);
+  document.getElementById('toggle-review-btn').addEventListener('click', handleToggleReview);
+  document.getElementById('hint-toggle-btn').addEventListener('click', toggleHint);
+}
+
+// Gestion du Thème Clair / Sombre
+function setupTheme() {
+  const toggleBtn = document.getElementById('theme-toggle');
+  const icon = document.getElementById('theme-icon');
+  const text = document.getElementById('theme-text');
+  
+  let saved = 'dark'; try { saved = localStorage.getItem('poo_quiz_theme_s21') || localStorage.getItem('poo_quiz_theme') || 'dark'; } catch (e) {}
+  document.documentElement.setAttribute('data-theme', saved);
+  updateThemeUI(saved);
+  
+  toggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('poo_quiz_theme_s21', next); } catch (e) {}
+    updateThemeUI(next);
+  });
+  
+  function updateThemeUI(t) {
+    if (t === 'dark') {
+      icon.textContent = '☀️';
+      text.textContent = 'Mode clair';
+    } else {
+      icon.textContent = '🌙';
+      text.textContent = 'Mode sombre';
+    }
+  }
+}
+
+// Affichage d'une question
+function renderQuestion(index) {
+  answered = false;
+  const q = quizData[index];
+  
+  // Barre de progression
+  const progressPct = ((index) / quizData.length) * 100;
+  document.getElementById('progress-fill').style.width = progressPct + '%';
+  document.getElementById('progress-q-label').textContent = `Question ${index + 1} sur ${quizData.length}`;
+  document.getElementById('progress-score-pill').textContent = index > 0 
+    ? `Score : ${correctCount}/${index} (${Math.round((correctCount / index) * 100)}%)` 
+    : `Score : 0/0`;
+
+  // Métadonnées
+  document.getElementById('q-index-badge').textContent = `Question ${index < 9 ? '0' + (index + 1) : index + 1}`;
+  document.getElementById('q-category-tag').textContent = q.category || 'Tests Unitaires';
+  document.getElementById('q-counter').textContent = `${index + 1} / ${quizData.length}`;
+
+  // Texte de la question
+  document.getElementById('q-text').innerHTML = formatCode(q.question);
+
+  // Indice
+  const hintBody = document.getElementById('hint-body');
+  hintBody.innerHTML = formatCode(q.hint);
+  hintBody.classList.remove('open');
+  document.getElementById('hint-btn-label').textContent = "Afficher un indice";
+
+  // Carte de feedback & Bouton suivant
+  const fcard = document.getElementById('feedback-card');
+  fcard.style.display = 'none';
+  fcard.className = 'feedback-card';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'none';
+  if (index === quizData.length - 1) {
+    document.getElementById('next-btn-text').textContent = "Voir mes résultats 🎉";
+  } else {
+    document.getElementById('next-btn-text').textContent = "Question suivante";
+  }
+
+  // Options de réponse
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+
+  q.options.forEach((opt, optIdx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.type = 'button';
+    btn.dataset.idx = optIdx;
+    btn.innerHTML = `
+      <span class="opt-key-circle">${opt.label}</span>
+      <span class="opt-content">${formatCode(opt.text)}</span>
+      <span class="opt-status-icon"></span>
+    `;
+
+    btn.addEventListener('click', () => selectOption(optIdx));
+    grid.appendChild(btn);
+  });
+}
+
+// Sélection d'une option
+function selectOption(selectedIdx) {
+  if (answered) return;
+  answered = true;
+
+  const q = quizData[currentQ];
+  const selectedOpt = q.options[selectedIdx];
+  const isCorrect = selectedOpt.isCorrect;
+  userAnswers[currentQ] = selectedIdx;
+
+  if (isCorrect) {
+    correctCount++;
+  }
+
+  const optionBtns = document.querySelectorAll('.option-btn');
+  optionBtns.forEach(btn => btn.disabled = true);
+
+  const selectedBtn = optionBtns[selectedIdx];
+  const selectedStatus = selectedBtn.querySelector('.opt-status-icon');
+  
+  if (isCorrect) {
+    selectedBtn.classList.add('selected-correct');
+    selectedStatus.textContent = '✓';
+
+    // Révéler les autres bonnes réponses éventuelles en pointillé
+    optionBtns.forEach((btn, idx) => {
+      if (idx !== selectedIdx && q.options[idx].isCorrect) {
+        btn.classList.add('revealed-correct');
+        btn.querySelector('.opt-status-icon').textContent = '✓';
+      }
+    });
+  } else {
+    selectedBtn.classList.add('selected-incorrect');
+    selectedStatus.textContent = '✕';
+
+    // Révéler toutes les bonnes réponses
+    optionBtns.forEach((btn, idx) => {
+      if (q.options[idx].isCorrect) {
+        btn.classList.add('revealed-correct');
+        btn.querySelector('.opt-status-icon').textContent = '✓';
+      }
+    });
+  }
+
+  // Atténuer les options neutres non sélectionnées
+  optionBtns.forEach(btn => {
+    if (!btn.classList.contains('selected-correct') && 
+        !btn.classList.contains('selected-incorrect') && 
+        !btn.classList.contains('revealed-correct')) {
+      btn.classList.add('dimmed');
+    }
+  });
+
+  // Afficher la carte de feedback élégante
+  const fcard = document.getElementById('feedback-card');
+  const fheader = document.getElementById('feedback-header');
+  const fbody = document.getElementById('feedback-body');
+
+  fcard.style.display = 'block';
+
+  const correctLabels = q.options.filter(o => o.isCorrect).map(o => o.label).join(', ');
+
+  let specificNote = selectedOpt.rationale 
+    ? `<div style="margin-bottom: 8px;"><strong>Votre choix (${selectedOpt.label}) :</strong> ${formatCode(selectedOpt.rationale)}</div>` 
+    : '';
+
+  if (isCorrect) {
+    fcard.className = 'feedback-card correct';
+    fheader.innerHTML = '<span>✓</span> <span>Excellente réponse !</span>';
+    fbody.innerHTML = `${specificNote}<div><strong>Explication :</strong> ${formatCode(q.rationale)}</div>`;
+  } else {
+    fcard.className = 'feedback-card incorrect';
+    const pluriel = correctLabels.includes(',') ? 'étaient les options' : 'est l\'option';
+    fheader.innerHTML = `<span>✕</span> <span>Ce n'est pas tout à fait ça. La bonne réponse ${pluriel} ${correctLabels}.</span>`;
+    fbody.innerHTML = `${specificNote}<div><strong>Explication :</strong> ${formatCode(q.rationale)}</div>`;
+  }
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'flex';
+  nextBtn.focus();
+}
+
+// Bascule de l'indice
+function toggleHint() {
+  const hintBody = document.getElementById('hint-body');
+  const label = document.getElementById('hint-btn-label');
+  hintBody.classList.toggle('open');
+  if (hintBody.classList.contains('open')) {
+    label.textContent = "Masquer l'indice";
+  } else {
+    label.textContent = "Afficher un indice";
+  }
+}
+
+// Question suivante ou fin
+function handleNext() {
+  currentQ++;
+  if (currentQ < quizData.length) {
+    renderQuestion(currentQ);
+  } else {
+    showResults();
+  }
+}
+
+// Écran de fin et résultats
+function showResults() {
+  document.getElementById('question-card').style.display = 'none';
+  document.getElementById('progress-container').style.display = 'none';
+  document.getElementById('results-card').style.display = 'block';
+
+  const total = quizData.length;
+  const pct = Math.round((correctCount / total) * 100);
+
+  const stroke = document.getElementById('circle-score-stroke');
+  stroke.setAttribute('stroke-dasharray', `${pct}, 100`);
+
+  document.getElementById('score-percent-text').textContent = `${pct}%`;
+  document.getElementById('stat-correct').textContent = correctCount;
+  document.getElementById('stat-incorrect').textContent = total - correctCount;
+  document.getElementById('stat-total').textContent = total;
+
+  const msgEl = document.getElementById('results-message');
+  const iconEl = document.getElementById('results-icon');
+
+  if (pct >= 90) {
+    iconEl.textContent = '🏆';
+    msgEl.innerHTML = `<strong>Maîtrise remarquable !</strong> Vous maîtrisez parfaitement la pyramide des tests, les assertions Vitest (sync, async et rejets), les mocks <span class="code-term">vi.fn()</span> et le pattern AAA, ainsi que l'injection de dépendances avec le TestBed Angular.`;
+    launchConfetti();
+  } else if (pct >= 75) {
+    iconEl.textContent = '🚀';
+    msgEl.innerHTML = `<strong>Très bon score !</strong> Les bases des <span class="code-term">tests unitaires</span>, des <span class="code-term">assertions Vitest</span> et des <span class="code-term">doublures (vi.fn)</span> sont bien assimilées. Consultez le corrigé pour consolider les subtilités.`;
+    launchConfetti();
+  } else if (pct >= 50) {
+    iconEl.textContent = '👍';
+    msgEl.innerHTML = `<strong>Bases en place !</strong> La logique des tests unitaires est comprise, mais attention aux pièges sur le pattern <span class="code-term">AAA</span>, les assertions <span class="code-term">toThrow / rejects</span> et l'isolation par <span class="code-term">mocks</span>.`;
+  } else {
+    iconEl.textContent = '📚';
+    msgEl.innerHTML = `<strong>En apprentissage !</strong> Relisez les notes de cours sur la pyramide des tests, Vitest et l'injection de dépendances, puis retentez l'évaluation pour progresser !`;
+  }
+}
+
+// Corrigé interactif complet
+function handleToggleReview() {
+  const container = document.getElementById('review-container');
+  const btn = document.getElementById('toggle-review-btn');
+  const list = document.getElementById('review-list');
+
+  if (container.style.display === 'block') {
+    container.style.display = 'none';
+    btn.innerHTML = '<span>📋 Voir le corrigé complet</span>';
+  } else {
+    container.style.display = 'block';
+    btn.innerHTML = '<span>Masquer le corrigé ▴</span>';
+
+    list.innerHTML = '';
+    quizData.forEach((q, qIdx) => {
+      const userIdx = userAnswers[qIdx];
+      const isGood = userIdx !== undefined && q.options[userIdx].isCorrect;
+
+      const card = document.createElement('div');
+      card.className = 'review-item';
+
+      const header = document.createElement('div');
+      header.className = 'review-item-header';
+      header.innerHTML = `
+        <div class="review-item-title">
+          <span>${isGood ? '✅' : '❌'}</span>
+          <span><strong>Q${qIdx + 1}.</strong> ${q.question.replace(/```[\s\S]*?```/g, '[Code]').substring(0, 75)}...</span>
+        </div>
+        <span style="font-size: 12px; color: var(--text-dim);">Détails ▾</span>
+      `;
+
+      const body = document.createElement('div');
+      body.className = 'review-item-body';
+
+      let optionsHtml = '<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">';
+      q.options.forEach((opt, oIdx) => {
+        const wasUser = oIdx === userIdx;
+        const wasCorrect = opt.isCorrect;
+        let borderCol = 'var(--opt-border)';
+        let bgCol = 'transparent';
+        let badge = '';
+
+        if (wasCorrect) {
+          borderCol = '#10b981';
+          bgCol = 'rgba(16, 185, 129, 0.08)';
+          badge = ' <strong style="color: #10b981;">(Bonne réponse)</strong>';
+        }
+        if (wasUser && !wasCorrect) {
+          borderCol = '#ef4444';
+          bgCol = 'rgba(239, 68, 68, 0.08)';
+          badge = ' <strong style="color: #ef4444;">(Votre choix)</strong>';
+        }
+
+        optionsHtml += `
+          <div style="padding: 10px 14px; border: 1px solid ${borderCol}; background: ${bgCol}; border-radius: 8px; font-size: 13.5px;">
+            <div><strong>${opt.label}.</strong> ${formatCode(opt.text)}${badge}</div>
+            ${opt.rationale ? `<div style="font-size: 12.5px; margin-top: 4px; color: var(--text-dim);">${formatCode(opt.rationale)}</div>` : ''}
+          </div>
+        `;
+      });
+      optionsHtml += '</div>';
+
+      body.innerHTML = `
+        <div style="font-weight: 600; font-size: 14px; color: var(--text-main); margin-bottom: 8px;">${formatCode(q.question)}</div>
+        ${optionsHtml}
+        <div style="margin-top: 12px; padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: 8px; border-left: 3px solid #6366f1; font-size: 13px; color: var(--text-muted);">
+          <strong style="color: var(--text-main);">Synthèse :</strong> ${formatCode(q.rationale)}
+        </div>
+      `;
+
+      header.addEventListener('click', () => {
+        body.classList.toggle('open');
+      });
+
+      card.appendChild(header);
+      card.appendChild(body);
+      list.appendChild(card);
+    });
+  }
+}
+
+// Recommencer
+function handleRestart() {
+  currentQ = 0;
+  correctCount = 0;
+  answered = false;
+  userAnswers = [];
+
+  document.getElementById('results-card').style.display = 'none';
+  document.getElementById('review-container').style.display = 'none';
+  document.getElementById('toggle-review-btn').innerHTML = '<span>📋 Voir le corrigé complet</span>';
+  document.getElementById('progress-container').style.display = 'block';
+  document.getElementById('question-card').style.display = 'block';
+
+  renderQuestion(0);
+}
+
+// Raccourcis Clavier
+function setupKeyboard() {
+  window.addEventListener('keydown', (e) => {
+    const key = e.key.toUpperCase();
+
+    if (document.getElementById('results-card').style.display === 'block') {
+      if (e.key === 'Enter') handleRestart();
+      return;
+    }
+
+    if (answered) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleNext();
+      }
+      return;
+    }
+
+    const q = quizData[currentQ];
+    if (!q) return;
+
+    let targetIdx = -1;
+    if (key === 'A' || key === '1') targetIdx = 0;
+    else if (key === 'B' || key === '2') targetIdx = 1;
+    else if (key === 'C' || key === '3') targetIdx = 2;
+    else if (key === 'D' || key === '4') targetIdx = 3;
+
+    if (targetIdx >= 0 && targetIdx < q.options.length) {
+      e.preventDefault();
+      selectOption(targetIdx);
+    }
+
+    if (key === 'H' || key === 'I') {
+      e.preventDefault();
+      toggleHint();
+    }
+  });
+}
+
+// Animation Confettis
+function launchConfetti() {
+  const canvas = document.getElementById('confetti');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pieces = [];
+  const colors = ['#3b82f6', '#6366f1', '#8b5cf6', '#10b981', '#fbbf24', '#ec4899'];
+
+  for (let i = 0; i < 90; i++) {
+    pieces.push({
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      vx: (Math.random() - 0.5) * 16,
+      vy: (Math.random() - 0.7) * 16,
+      size: Math.random() * 8 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      decay: Math.random() * 0.015 + 0.008
+    });
+  }
+
+  let animId;
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let active = false;
+
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.25;
+      p.alpha -= p.decay;
+
+      if (p.alpha > 0) {
+        active = true;
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        ctx.restore();
+      }
+    });
+
+    if (active) {
+      animId = requestAnimationFrame(loop);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      cancelAnimationFrame(animId);
+    }
+  }
+
+  loop();
+}
+
+// Lancement
+init();
+</script>
+</body>
+</html>

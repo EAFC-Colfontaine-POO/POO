@@ -1,0 +1,39 @@
+<div class="app-layout">
+  <app-navbar></app-navbar>
+
+  <div class="workspace-body">
+    <app-sidebar></app-sidebar>
+
+    <main class="content-viewport">
+      @switch (nav.activeTab()) {
+        @case ('pourquoi-tester') {
+          <app-pourquoi-tester></app-pourquoi-tester>
+        }
+        @case ('testabilite-poo') {
+          <app-testabilite-poo></app-testabilite-poo>
+        }
+        @case ('anatomie-aaa') {
+          <app-anatomie-aaa></app-anatomie-aaa>
+        }
+        @case ('assertions-exceptions') {
+          <app-assertions-exceptions></app-assertions-exceptions>
+        }
+        @case ('isolation-doublures') {
+          <app-isolation-doublures></app-isolation-doublures>
+        }
+        @case ('espionnage-interactions') {
+          <app-espionnage-interactions></app-espionnage-interactions>
+        }
+        @case ('anti-patterns') {
+          <app-anti-patterns></app-anti-patterns>
+        }
+        @case ('biblio-test') {
+          <app-biblio-test></app-biblio-test>
+        }
+        @case ('workshops-lab') {
+          <app-workshops-lab></app-workshops-lab>
+        }
+      }
+    </main>
+  </div>
+</div>
